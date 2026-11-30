@@ -77,6 +77,7 @@
   .chips span { display: inline-block; background: #1a2030; border: 1px solid var(--border); border-radius: 999px;
                 padding: 3px 12px; font-size: 13px; margin: 0 6px 6px 0; color: var(--text); }
   .links a { display: inline-block; margin-right: 18px; font-weight: 500; }
+  .links a.demo-primary { border: 1px solid var(--accent); border-radius: 7px; padding: 7px 12px; background: #1a2030; font-weight: 700; margin-right: 12px; }
   .demo-cta { margin: 0 0 12px; font-size: 15px; }
   .demo-cta a { font-weight: 600; }
   .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
@@ -87,6 +88,24 @@
   .demo-video video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
   .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
   .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .shots figure { margin: 0; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .lb { position: fixed; inset: 0; background: rgba(5,7,10,.93); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 4vh 4vw; }
+  .lb:target { display: flex; }
+  .lb img { max-width: 92vw; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+  .lb p { color: var(--text); font-size: 14px; margin-top: 10px; }
+  .lb .lb-close { position: absolute; top: 12px; right: 20px; color: var(--text); font-size: 30px; line-height: 1; text-decoration: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 8px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .toc { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+  .toc a { color: var(--muted); margin-right: 14px; display: inline-block; }
+  .section-summary { margin-bottom: 4px; }
+  .decision-source { font-size: 13px; margin-top: -8px; }
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .roadmap-group { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 12px 16px; }
+  .roadmap-group h3 { margin-top: 0; }
   video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
   .metric { font-size: 20px; font-weight: 600; color: var(--text); }
   footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; padding: 24px 0 40px; }
@@ -119,6 +138,19 @@
       <p>An AI business analyst that interviews you about your project, then writes the functional spec for you.</p>
       <div class="card-tags" aria-label="BA-GPT technology stack"><span>Python</span><span>AutoGen (SelectorGroupChat)</span><span>FastAPI</span></div>
       <a class="card-cta" href="/ba-gpt/">View project <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-media">
+      <a href="/vitalis/"><img class="card-shot" src="/assets/vitalis/screenshots/overview.png" alt="Vitalis application interface"></a>
+    </div>
+    <div class="card-content">
+
+      <div class="card-title-row"><a class="title" href="/vitalis/">Vitalis</a><span class="badge technical preview">technical preview</span></div>
+      <p>Your health exports, together in one private timeline — with offline statistics and optional local AI.</p>
+      <div class="card-tags" aria-label="Vitalis technology stack"><span>Python 3.12/3.13</span><span>FastAPI</span><span>DuckDB</span></div>
+      <a class="card-cta" href="/vitalis/">View project <span aria-hidden="true">&rarr;</span></a>
     </div>
   </article>
 

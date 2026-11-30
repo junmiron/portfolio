@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A guided, read-only walkthrough of Vitalis using a synthetic dataset. No live backend or personal data.">
+  <title>Vitalis synthetic-data demo</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0d12; --surface:#12151c; --surface-2:#1a2030; --border:#232837; --text:#e6e9f0; --muted:#9aa3b5; --blue:#4f8cff; --green:#4ade80; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color:var(--blue); }
+    button, input { font:inherit; }
+    .wrap { max-width:1360px; margin:0 auto; padding:24px clamp(16px,3vw,40px) 40px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid var(--border); padding-bottom:18px; }
+    .brand { color:var(--text); text-decoration:none; font-weight:750; letter-spacing:.01em; font-size:18px; }
+    .top-links { display:flex; flex-wrap:wrap; gap:16px; }
+    .top-links a { text-decoration:none; font-weight:600; }
+    h1 { font-size:clamp(27px,3.2vw,40px); line-height:1.12; margin:28px 0 8px; letter-spacing:-.025em; }
+    .intro { color:var(--muted); max-width:800px; margin:0 0 15px; }
+    .notice { background:#121e19; border:1px solid #1d5c34; color:#baf5ce; border-radius:8px; padding:10px 14px; margin:16px 0 20px; }
+    .shell { display:grid; grid-template-columns:245px minmax(0,1fr); gap:18px; align-items:start; min-width:0; }
+    .rail { min-width:0; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:12px; position:sticky; top:12px; }
+    .rail-title { color:var(--muted); text-transform:uppercase; letter-spacing:.09em; font-size:11px; font-weight:750; padding:4px 7px 10px; }
+    .steps { display:grid; gap:4px; min-width:0; max-width:100%; }
+    .step { background:transparent; color:var(--muted); border:1px solid transparent; border-radius:7px; text-align:left; padding:9px 10px; cursor:pointer; }
+    .step:hover { background:var(--surface-2); color:var(--text); }
+    .step[aria-current="step"] { background:#14223b; border-color:#31548e; color:var(--text); }
+    .step-num { color:var(--blue); font-variant-numeric:tabular-nums; display:inline-block; width:28px; font-size:12px; }
+    .viewer { min-width:0; }
+    .frame { overflow:hidden; border:1px solid var(--border); border-radius:10px; background:#080a0f; box-shadow:0 16px 45px rgba(0,0,0,.24); }
+    .frame img { display:block; width:100%; height:auto; min-height:250px; object-fit:contain; }
+    .scene-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:13px 2px 4px; }
+    .scene-meta h2 { margin:0; font-size:21px; letter-spacing:-.01em; }
+    .badge { color:var(--green); border:1px solid #1d5c34; background:#12351f; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:.055em; }
+    .caption { color:var(--muted); margin:4px 2px 16px; max-width:900px; }
+    .controls { display:grid; grid-template-columns:auto minmax(130px,1fr) auto auto; align-items:center; gap:9px; border:1px solid var(--border); background:var(--surface); border-radius:9px; padding:10px 12px; }
+    .control { color:var(--text); background:var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:7px 11px; cursor:pointer; }
+    .control:hover:not(:disabled) { border-color:#4f8cff; }
+    .control:disabled { opacity:.45; cursor:not-allowed; }
+    .control:focus-visible,.step:focus-visible,input:focus-visible,a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+    input[type="range"] { width:100%; accent-color:var(--blue); }
+    .counter { min-width:63px; text-align:center; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+    .report { margin-top:18px; padding:16px 18px; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
+    .report h2 { font-size:16px; margin:0 0 6px; }
+    .report p { color:var(--muted); margin:0 0 12px; }
+    .report-links { display:flex; flex-wrap:wrap; gap:10px 18px; }
+    .report-links a { font-weight:600; }
+    .foot { color:var(--muted); font-size:12px; margin:18px 2px 0; }
+    @media (max-width:820px) {
+      .shell { grid-template-columns:1fr; }
+      .rail { position:static; padding:9px; }
+      .steps { display:flex; overflow-x:auto; padding:1px 1px 5px; scrollbar-color:var(--border) transparent; }
+      .step { white-space:nowrap; flex:0 0 auto; }
+      .rail-title { padding:3px 7px 7px; }
+      .frame img { min-height:180px; }
+    }
+    @media (max-width:520px) {
+      .top { align-items:flex-start; flex-direction:column; }
+      .top-links { gap:12px; font-size:14px; }
+      .controls { grid-template-columns:auto 1fr auto; }
+      .counter { grid-column:1 / -1; grid-row:2; justify-self:center; }
+      .frame img { min-height:140px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/vitalis/">Vitalis <span aria-hidden="true">/</span> walkthrough</a>
+      <nav class="top-links" aria-label="Project links">
+        <a href="/vitalis/">Portfolio page</a>
+        <a href="https://github.com/junmiron/vitalis" target="_blank" rel="noopener">Source code ↗</a>
+      </nav>
+    </header>
+    <main>
+      <h1>See the workflow, step by step.</h1>
+      <p class="intro">A read-only walkthrough of the Vitalis interface after loading its synthetic demo dataset. Each frame is an actual app screen from a local run; the replay itself makes no API calls and contains no personal data.</p>
+      <p class="notice"><strong>Synthetic data · recorded UI states · no live backend.</strong> Vitalis is an educational portfolio project, not a medical device. These generated values are not health findings.</p>
+      <div class="shell">
+        <aside class="rail" aria-label="Walkthrough steps">
+          <div class="rail-title">Walkthrough</div>
+          <div class="steps" id="steps" role="group" aria-label="Choose a walkthrough step"></div>
+        </aside>
+        <section class="viewer" aria-label="Demo replay">
+          <div class="frame"><img id="scene-image" src="/assets/vitalis/screenshots/overview.png" alt="Vitalis overview showing charts from generated demo data"></div>
+          <div class="scene-meta"><h2 id="scene-title">Overview</h2><span class="badge">Synthetic data</span></div>
+          <p class="caption" id="scene-caption" aria-live="polite">Overview: the synthetic demo pack after one click — trends, change points and associations computed on import.</p>
+          <div class="controls" aria-label="Replay controls">
+            <button class="control" id="previous" type="button" aria-label="Previous step">← Back</button>
+            <input id="scrubber" type="range" min="0" max="7" value="0" aria-label="Walkthrough position">
+            <button class="control" id="play" type="button" aria-pressed="false">Play</button>
+            <button class="control" id="next" type="button" aria-label="Next step">Next →</button>
+            <span class="counter" id="counter" aria-live="polite">01 / 08</span>
+          </div>
+          <section class="report" aria-labelledby="report-title">
+            <h2 id="report-title">Sample statistical summary</h2>
+            <p>Generated from the same synthetic local run. Read the report or inspect its source output.</p>
+            <div class="report-links">
+              <a href="/assets/vitalis/sample/vitalis-statistical-summary.html" target="_blank" rel="noopener">Open HTML summary ↗</a>
+              <a href="/assets/vitalis/sample/vitalis-statistical-summary.pdf" target="_blank" rel="noopener">Open PDF summary ↗</a>
+            </div>
+          </section>
+          <p class="foot">This is a visual walkthrough, not an interactive copy of the app. For a local interactive run, use the <a href="https://github.com/junmiron/vitalis#quickstart" target="_blank" rel="noopener">Quickstart</a>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const scenes = [
+        { title: "Overview", file: "overview.png", alt: "Vitalis overview showing charts from generated demo data", caption: "Overview: the synthetic demo pack after one click — trends, change points and associations computed on import." },
+        { title: "Import", file: "import.png", alt: "Vitalis import page with offline file sources and synthetic demo loader", caption: "Import: five offline file importers and the one-click synthetic demo loader." },
+        { title: "Explorer", file: "explorer.png", alt: "Vitalis explorer showing a metric trend chart and statistics", caption: "Explorer: one metric with its robust trend, confidence band and per-day outlier flags." },
+        { title: "Compare", file: "compare.png", alt: "Vitalis comparison view for historical measurement periods", caption: "Compare: inspect period-over-period differences with robust, non-causal statistics." },
+        { title: "Labs", file: "labs.png", alt: "Vitalis lab values awaiting human review", caption: "Labs: values extracted from a sample lab PDF remain in the human-review queue until confirmed." },
+        { title: "Digital Twin", file: "digital-twin.png", alt: "Vitalis illustrative digital body model from synthetic measurements", caption: "Digital Twin: an illustrative body shape driven by synthetic body-composition data — never a diagnosis." },
+        { title: "Data Assistant", file: "data-assistant.png", alt: "Vitalis data assistant in deterministic offline mode", caption: "Data Assistant: deterministic offline mode with no local model running; core analytics still work." },
+        { title: "Quality", file: "quality.png", alt: "Vitalis data quality review view", caption: "Quality: review source coverage, missingness and imported-record quality before interpreting trends." }
+      ];
+      const root = "/assets/vitalis/screenshots/";
+      const steps = document.getElementById("steps");
+      const image = document.getElementById("scene-image");
+      const title = document.getElementById("scene-title");
+      const caption = document.getElementById("scene-caption");
+      const scrubber = document.getElementById("scrubber");
+      const counter = document.getElementById("counter");
+      const previous = document.getElementById("previous");
+      const next = document.getElementById("next");
+      const play = document.getElementById("play");
+      let index = 0;
+      let timer = null;
+
+      scenes.forEach((scene, i) => {
+        const button = document.createElement("button");
+        button.className = "step";
+        button.type = "button";
+        button.dataset.index = String(i);
+        const number = document.createElement("span");
+        number.className = "step-num";
+        number.textContent = String(i + 1).padStart(2, "0");
+        button.append(number, document.createTextNode(scene.title));
+        button.addEventListener("click", () => show(i));
+        steps.appendChild(button);
+      });
+
+      function show(nextIndex) {
+        index = Math.max(0, Math.min(scenes.length - 1, Number(nextIndex)));
+        const scene = scenes[index];
+        image.src = root + scene.file;
+        image.alt = scene.alt;
+        title.textContent = scene.title;
+        caption.textContent = scene.caption;
+        scrubber.value = String(index);
+        counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+        previous.disabled = index === 0;
+        next.disabled = index === scenes.length - 1;
+        steps.querySelectorAll(".step").forEach((button, i) => {
+          if (i === index) button.setAttribute("aria-current", "step");
+          else button.removeAttribute("aria-current");
+        });
+        if (index === scenes.length - 1) stop();
+      }
+      function stop() {
+        if (timer) window.clearInterval(timer);
+        timer = null;
+        play.textContent = "Play";
+        play.setAttribute("aria-pressed", "false");
+      }
+      previous.addEventListener("click", () => show(index - 1));
+      next.addEventListener("click", () => show(index + 1));
+      scrubber.addEventListener("input", () => show(scrubber.value));
+      play.addEventListener("click", () => {
+        if (timer) { stop(); return; }
+        if (index === scenes.length - 1) show(0);
+        play.textContent = "Pause";
+        play.setAttribute("aria-pressed", "true");
+        timer = window.setInterval(() => {
+          if (index >= scenes.length - 1) { stop(); return; }
+          show(index + 1);
+        }, 6000);
+      });
+      document.addEventListener("keydown", event => {
+        const target = event.target;
+        if (event.altKey || event.ctrlKey || event.metaKey || (target instanceof Element && target.closest("input,button,a"))) return;
+        if (event.key === "ArrowLeft") show(index - 1);
+        if (event.key === "ArrowRight") show(index + 1);
+        if (event.key === "Escape") stop();
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>

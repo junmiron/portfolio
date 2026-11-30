@@ -25,7 +25,7 @@
   {% for app in apps %}
   <article class="card{% if app.featured %} featured-card{% endif %}">
     <div class="card-media">
-      {% if app.assets.screenshots %}<a href="/{{ app.slug }}/"><img class="card-shot" src="/assets/{{ app.slug }}/screenshots/{{ app.assets.screenshots[0] }}" alt="{{ app.name }} application interface"></a>{% endif %}
+      {% if app._shots %}<a href="/{{ app.slug }}/"><img class="card-shot" src="{{ app._shots[0].src }}" alt="{{ app.name }} application interface"></a>{% endif %}
     </div>
     <div class="card-content">
       {% if app.featured %}<div class="card-featured">Featured project</div>{% endif %}

@@ -73,9 +73,11 @@ def load_manifests():
 
         shots = []
         for s in assets.get("screenshots") or []:
-            p = base / "screenshots" / s
+            name = s if isinstance(s, str) else s.get("file")
+            caption = None if isinstance(s, str) else (s.get("caption") or None)
+            p = base / "screenshots" / name
             if p.is_file():
-                shots.append(f"/assets/{data['slug']}/screenshots/{s}")
+                shots.append({"src": f"/assets/{data['slug']}/screenshots/{name}", "caption": caption})
             else:
                 print(f"  warn: {path.name}: missing screenshot {p}")
 
@@ -100,11 +102,33 @@ def load_manifests():
         # normalize optional fields for the templates
         data.setdefault("stack", [])
         links = dict(data.get("links") or {})
-        for k in ("github", "huggingface", "demo", "contact"):
+        for k in ("github", "huggingface", "demo", "contact", "docs"):
             links[k] = links.get(k) or None
         data["links"] = links
         data["metrics"] = data.get("metrics") or None
         data["launched"] = data.get("launched") or None
+        data.setdefault("featured", False)
+        data.setdefault("stats", [])
+        data.setdefault("decisions", [])
+        for item in data["decisions"]:
+            item.setdefault("source", None)
+            item.setdefault("source_url", None)
+        data.setdefault("roadmap", [])
+        data.setdefault("demo_cta", None)
+        data.setdefault("intro", None)
+        data.setdefault("context", None)
+        data.setdefault("sample", None)
+        data.setdefault("tldr", [])
+        data.setdefault("sections", [])
+        for item in data["sections"]:
+            item.setdefault("summary", None)
+        data.setdefault("limitations", [])
+        data.setdefault("glossary", [])
+        data.setdefault("next_steps", None)
+        if data.get("sample"):
+            for k in ("note", "quote", "diagram"):
+                data["sample"].setdefault(k, None)
+            data["sample"].setdefault("downloads", [])
         apps.append(data)
     return apps
 
@@ -144,7 +168,10 @@ def copy_static():
     static = ROOT / "static"
     if not static.is_dir():
         return
-    mapping = {"ba-gpt-demo": SITE_DIR / "ba-gpt" / "demo"}
+    mapping = {
+        "ba-gpt-demo": SITE_DIR / "ba-gpt" / "demo",
+        "vitalis-demo": SITE_DIR / "vitalis" / "demo",
+    }
     for name, dst in mapping.items():
         src = static / name
         if not src.is_dir():

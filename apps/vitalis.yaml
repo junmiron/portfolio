@@ -1,0 +1,117 @@
+slug: vitalis
+name: Vitalis
+tagline: "Your health exports, together in one private timeline — with offline statistics and optional local AI."
+intro: "Bring your Apple Health, Google, scale and lab exports together in one private timeline. Explore trends, change points and associations from the combined history. The app never uploads your data."
+context: "A self-built personal project, designed and built by me, to see whether personal data can be merged and analysed with the statistics a researcher would actually use — while every byte stays on the laptop. Educational and exploratory only: Vitalis is not a medical device and gives no medical advice."
+problem: "Personal health data sits in five vendor silos, each with its own export format, and consumer dashboards oversell casual correlations as insight. I wanted to find out whether one person's exports could be merged, quality-checked and analysed offline with honest statistics."
+stack: [Python 3.12/3.13, FastAPI, DuckDB, pandas, NumPy, SciPy, PyMuPDF, React 19, TypeScript, Vite, Tailwind CSS v4, Apache ECharts, three.js]
+status: technical preview
+links:
+  github: https://github.com/junmiron/vitalis
+  docs: https://github.com/junmiron/vitalis/tree/main/docs
+  contact: https://www.linkedin.com/in/juanmanuelmiron/
+  demo: /vitalis/demo/
+demo_cta: "Try the recorded demo (synthetic data)"
+demo_intro: "An eight-step, read-only walkthrough of actual app screens from the local synthetic demo run. This is not a live backend; no personal data is used."
+stats:
+  - {value: "104", label: "tests, all in CI"}
+  - {value: "84", label: "catalogued metrics"}
+  - {value: "5", label: "offline file importers"}
+  - {value: "8", label: "product views"}
+assets:
+  screenshots:
+    - {file: overview.png, caption: "Overview: the synthetic demo pack after one click — trends, change points and associations computed on import."}
+    - {file: explorer.png, caption: "Explorer: one metric with its robust trend, confidence band and per-day outlier flags."}
+    - {file: digital-twin.png, caption: "Digital Twin: an illustrative body shape driven by synthetic body-composition data — labelled illustration, never a diagnosis."}
+    - {file: labs.png, caption: "Labs: values extracted from a lab PDF, held in the mandatory human-review queue."}
+    - {file: data-assistant.png, caption: "Data Assistant: deterministic offline mode with no LLM running — the app is fully useful without one."}
+    - {file: import.png, caption: "Import: the five offline file sources and the one-click synthetic demo loader."}
+  cover: cover.jpg
+sample:
+  note: "A real run on the app's freshly generated zero-PHI synthetic pack (Apple, Google, Renpho and six lab markers) imported end to end in the offline instance. The line below is from its statistical summary: a gradual (\"ramp\") shift detected in the synthetic body-fat percentage, with the size of the change — an exploratory observation about generated data, not a diagnosis."
+  quote: "body.fat.pct (2026-10-20): 24.581 -> 23.422 (delta -1.159, ramp)"
+  downloads: [vitalis-statistical-summary.html, vitalis-statistical-summary.pdf]
+tldr:
+  - label: "What"
+    text: "An offline workspace for reviewing, comparing and summarizing personal wellness exports."
+  - label: "You get"
+    text: "Deterministic trend, changepoint, outlier and association analysis; period comparisons; a Digital Twin view; and exportable HTML/PDF summaries."
+  - label: "Why it's different"
+    text: "The core has no cloud dependencies. Statistics are deterministic; the optional assistant is local-only and checks its numbers against retrieved data."
+  - label: "Runs on"
+    text: "Python 3.12 or 3.13; no GPU or LLM required. Optional Q&A connects to LM Studio, Ollama or llama.cpp on loopback."
+  - label: "Stack"
+    text: "Python, FastAPI, DuckDB, pandas/NumPy/SciPy; React, TypeScript, Vite, Tailwind CSS, ECharts and three.js."
+  - label: "Status"
+    text: "Technical preview; MIT licensed."
+sections:
+  - title: "How does data get in — without the cloud?"
+    summary: "Local exports from five source families plus manual entry; no vendor API or OAuth."
+    body: "Five hardened offline importers plus manual entry: Apple Health export.zip/export.xml, Google Takeout and Health Connect ZIP/JSON/CSV, Renpho scale CSVs (English and Spanish), lab-report PDFs parsed with PyMuPDF, and local FHIR R4/R5 Bundle JSON. There are no online connectors by design: no OAuth tokens, no vendor APIs, no scraping. Duplicate and conflicting readings from different devices are resolved by a deterministic source-precedence rule (QUALIFY ROW_NUMBER()) inside the database, with out-of-range values parked in a bounded quarantine instead of being silently dropped."
+  - title: "Where does everything live?"
+    summary: "One portable embedded database, with a local audit trail."
+    body: "One embedded DuckDB file (var/vitalis.duckdb): time-series observations, the lab review queue, analysis snapshots and audit trail in a single vectorized, columnar store. Every write path appends to a SHA-256 hash-chained local audit log, so the record of what was imported and when can be verified after the fact. Everything also exports to Parquet/ZIP for portability."
+  - title: "What statistics run on your data?"
+    summary: "Robust trends, shifts, outliers, associations and period comparisons."
+    body: "All deterministic and reproducible, no black boxes. Trends: calendar-day Theil–Sen slopes with moving-block bootstrap 95% confidence intervals and Hamed–Rao autocorrelation-corrected Mann–Kendall tests. Changepoints: PELT and optimal partitioning on AR(1)-prewhitened series, classified step-vs-ramp by BIC, with Hedges' g effect sizes. Outliers: rolling median/MAD bands per metric plus Ledoit–Wolf shrinkage Mahalanobis distances for multivariate state drift. Associations: lagged Spearman and partial correlations with effective-sample-size correction and Benjamini–Hochberg q-values — strictly observational, never causal. Comparisons: Hodges–Lehmann shift, Mann–Whitney U, Cliff's delta, plus weekday and monthly seasonality profiles."
+  - title: "What is the Digital Twin?"
+    summary: "A 3D illustration driven by recorded body-composition data, not a medical image."
+    body: "An illustrative 3D body in the browser that takes the shape implied by your recorded body-composition data. Two realism presets ship: Study (a procedurally generated MIT-licensed mesh) and Studio (a MakeHuman-derived CC0 mesh), each with its own calibration table driving 14 morph targets, rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements; the twin's values are never sent to the LLM or included in exports."
+  - title: "How does the optional AI assistant stay honest?"
+    summary: "A loopback-only model, two compliance gates, grounded numbers and a deterministic fallback."
+    body: "The Data Assistant connects only to an OpenAI-compatible server you run on loopback (LM Studio, Ollama, llama.cpp). Each question passes Gate 1 — a deterministic pre-inference screen for six prohibited intent categories in English and Spanish (diagnosis, prediction, risk rating, medication, treatment, prescriptive plans) — and each answer passes Gate 2: every number in the prose must appear verbatim in the database results of the turn, causal and prescriptive phrasing is rejected, and links are restricted to a static allowlist of public-health domains. With no local model running, the app falls back to deterministic statistical summaries, and lab-PDF values wait in a mandatory human review queue before anything reads them."
+  - title: "How do you run it?"
+    summary: "Three commands, zero GPU; synthetic data is optional and starts empty."
+    body: "Three commands: uv sync --extra pdf --extra llm, npm ci && npm run build in apps/web, then python -m vitalis.api.main opens the app on http://127.0.0.1:8777. It starts empty; one button loads a freshly generated zero-PHI synthetic pack (Apple, Google, Renpho and six lab markers) so the whole stack can be evaluated in about a minute, GPU-free. A confirmed reset deletes all local data under an operation lock with idempotent retries."
+  - title: "What does the test suite cover?"
+    summary: "104 tests plus lint, security, API-schema and frontend gates in CI."
+    body: "A 104-test offline pytest suite covering the analytics (trends, changepoints, outliers, associations), all importers, the FastAPI contract end to end, the body-model solver, units and database behaviour, lab timestamp handling, the LLM policy firewall, security and config checks, architecture guards that enforce module layering, and reproducible synthetic fixtures. CI runs the whole gate on every push: pytest, ruff lint and format, a security review script, API type generation and the web typecheck."
+decisions:
+  - title: "Why one embedded DuckDB file instead of a server database?"
+    body: "Postgres would mean asking a single user to run a database server. One DuckDB file gives columnar, vectorized queries over imported time-series readings, lets duplicates from different sources resolve with an in-query precedence rule (QUALIFY ROW_NUMBER()), and keeps the whole archive portable: the file is the backup, and Parquet/ZIP export is one step."
+    source: "ADR-001: Single embedded DuckDB store"
+    source_url: "https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-001-single-embedded-duckdb-store"
+  - title: "Why zero cloud connectors, even where OAuth exists?"
+    body: "API integrations would tie the project's reproducibility to vendor keys, rate limits and consent screens that change yearly. Accepting only local file exports means anyone can evaluate the entire stack offline in minutes, and the privacy claim is structural — there is no outbound path to leak through — rather than a promise in a settings menu."
+    source: "ADR-003: Offline file exports only"
+    source_url: "https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-003-offline-file-exports-only-zero-cloud-connectors"
+  - title: "Why deterministic statistics before any AI?"
+    body: "Every trend, changepoint and association on the page comes from tested, reproducible code. The LLM never computes: it may only call read-only queries and restate their results, and every number it prints is checked against an allow-list of what the database actually returned that turn. That ordering is what lets the assistant exist at all next to health-adjacent data."
+    source: "ADR-004: Dual-gate compliance firewall"
+    source_url: "https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-004-dual-gate-compliance-firewall-optional-loopback-llm"
+  - title: "Why a mandatory human-review queue for lab PDFs?"
+    body: "PDF table extraction is inherently error-prone, and a silently wrong lab value would poison every downstream statistic. Extracted values therefore sit in a review queue until confirmed — the import is honest about its own uncertainty instead of pretending to OCR confidence."
+    source: "ADR-005: Mandatory lab review queue"
+    source_url: "https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-005-mandatory-lab-review-queue-static-reference-catalog"
+limitations:
+  - "Educational and exploratory by design: not a medical device; no diagnoses, risk assessments, predictions or treatment advice, and its outputs must not be relied on for any medical decision."
+  - "Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims."
+  - "Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it."
+  - "The local API is single-user and unauthenticated, intended for loopback use on your own machine."
+  - "Conversational Q&A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead."
+  - "The Digital Twin's regional body splits and morph deltas are fixed visualisation heuristics, not body measurements."
+glossary:
+  - term: "DuckDB"
+    def: "A fast analytical database that is just a single file on your disk — no server to run, nothing leaves the machine."
+  - term: "Theil–Sen slope"
+    def: "A robust way to measure a trend over time that resists a few extreme readings."
+  - term: "Changepoint detection"
+    def: "A statistical search for the moments where a series genuinely shifts level, instead of eyeballing a wiggly line."
+  - term: "False-discovery rate (q-value)"
+    def: "A correction that keeps findings honest when hundreds of correlations are tested at once — most random pairs correlate with something."
+  - term: "FHIR Bundle"
+    def: "The standard JSON format health systems use to exchange records; Vitalis reads bundles you already have as local files."
+roadmap:
+  - label: "Now"
+    items:
+      - "Publish a recorded demo with synthetic data and tag the v2.0.0 release."
+      - "Evaluate local models, including MedGemma, against the compliance firewall."
+  - label: "Next"
+    items:
+      - "Add more import sources, including additional scale vendors and Samsung Health."
+      - "Build a generic CSV mapper, exportable findings and a data-quality view."
+  - label: "Later"
+    items:
+      - "Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins."
+      - "Explore an optional OpenAI Health integration, opt-in and separate from the offline core."
+metrics: "A reproducible offline analysis pipeline, from synthetic exports through statistical summaries, with no cloud or GPU required."

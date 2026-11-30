@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitalis — junmiron</title>
+<meta name="description" content="Your health exports, together in one private timeline — with offline statistics and optional local AI.">
+
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151c; --border: #232837;
+    --text: #e6e9f0; --muted: #9aa3b5; --accent: #4f8cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header.site { border-bottom: 1px solid var(--border); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { font-weight: 600; color: var(--text); letter-spacing: .2px; }
+  nav a { color: var(--muted); margin-left: 16px; }
+  main { padding: 48px 0 64px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+  .intro { font-size: 18.5px; line-height: 1.55; margin: 0 0 12px; }
+  .context { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+  section.block h3 { font-size: 15px; margin: 18px 0 4px; color: var(--text); }
+  section.block h3:first-of-type { margin-top: 0; }
+  .tldr { margin: 0; padding-left: 20px; }
+  .tldr li { margin: 0 0 8px; }
+  .tldr li:last-child { margin-bottom: 0; }
+  .tldr strong { color: var(--text); font-weight: 600; }
+  figure { margin: 14px 0; }
+  figure img { width: 100%; max-width: 720px; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  figcaption { color: var(--muted); font-size: 13.5px; font-style: italic; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+           font-weight: 600; letter-spacing: .4px; text-transform: uppercase; vertical-align: middle; margin-left: 10px; }
+  .badge.live { background: #12351f; color: #4ade80; border: 1px solid #1d5c34; }
+  .badge.beta, .badge.preview { background: #3a2e12; color: #fbbf24; border: 1px solid #6b5416; }
+  .badge.prototype { background: #1e2433; color: #9aa3b5; border: 1px solid var(--border); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-featured { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .featured-card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 24px; align-items: center; }
+  .card-shot { width: 100%; aspect-ratio: 2.3 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title-row .badge { margin-left: 0; flex: 0 0 auto; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .card-tags span { background: #1a2030; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 12px; color: var(--muted); }
+  .card-cta { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; }
+  .hero { margin-bottom: 40px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 48px); margin-bottom: 12px; }
+  .hero .lead { max-width: 760px; margin-bottom: 18px; }
+  .hero-links a { margin-right: 14px; font-weight: 600; }
+  .projects-heading { margin: 42px 0 8px; color: var(--text); font-size: 22px; text-transform: none; letter-spacing: 0; }
+  .footer-links { display: inline-flex; flex-wrap: wrap; gap: 14px; margin-left: 12px; }
+  .footer-links a { color: var(--muted); }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } main { padding: 32px 0 48px; } .hero h1 { font-size: 34px; } .featured-card { grid-template-columns: 1fr; gap: 16px; } .card-title-row { align-items: flex-start; flex-direction: column; } }
+  .card a.title { color: var(--text); display: block; margin-bottom: 6px; font-size: 18px; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  section.block { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-top: 20px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; }
+  section.block p { margin: 0; }
+  section.block p.sample-question { margin-top: 8px; margin-bottom: 10px; color: var(--muted); }
+  .chips span { display: inline-block; background: #1a2030; border: 1px solid var(--border); border-radius: 999px;
+                padding: 3px 12px; font-size: 13px; margin: 0 6px 6px 0; color: var(--text); }
+  .links a { display: inline-block; margin-right: 18px; font-weight: 500; }
+  .links a.demo-primary { border: 1px solid var(--accent); border-radius: 7px; padding: 7px 12px; background: #1a2030; font-weight: 700; margin-right: 12px; }
+  .demo-cta { margin: 0 0 12px; font-size: 15px; }
+  .demo-cta a { font-weight: 600; }
+  .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .demo-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 14px; }
+  .demo-video { border: 1px solid var(--border); border-radius: 10px; background: #151a25; padding: 14px; }
+  .demo-video h3 { font-size: 15px; margin: 0 0 6px; color: var(--text); }
+  .demo-note { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .demo-video video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+  .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .shots figure { margin: 0; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .lb { position: fixed; inset: 0; background: rgba(5,7,10,.93); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 4vh 4vw; }
+  .lb:target { display: flex; }
+  .lb img { max-width: 92vw; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+  .lb p { color: var(--text); font-size: 14px; margin-top: 10px; }
+  .lb .lb-close { position: absolute; top: 12px; right: 20px; color: var(--text); font-size: 30px; line-height: 1; text-decoration: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 8px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .toc { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+  .toc a { color: var(--muted); margin-right: 14px; display: inline-block; }
+  .section-summary { margin-bottom: 4px; }
+  .decision-source { font-size: 13px; margin-top: -8px; }
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .roadmap-group { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 12px 16px; }
+  .roadmap-group h3 { margin-top: 0; }
+  video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .metric { font-size: 20px; font-weight: 600; color: var(--text); }
+  footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; padding: 24px 0 40px; }
+  .empty { color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">junmiron · AI apps</a>
+  <nav><a href="/#about">About</a></nav>
+</div></header>
+<main class="wrap">
+<p><a href="/">&larr; All apps</a></p>
+<h1>Vitalis<span class="badge technical preview">technical preview</span></h1>
+<p class="lead">Your health exports, together in one private timeline — with offline statistics and optional local AI.</p>
+<p class="intro">Bring your Apple Health, Google, scale and lab exports together in one private timeline. Explore trends, change points and associations from the combined history. The app never uploads your data.</p>
+<p class="context">A self-built personal project, designed and built by me, to see whether personal data can be merged and analysed with the statistics a researcher would actually use — while every byte stays on the laptop. Educational and exploratory only: Vitalis is not a medical device and gives no medical advice.</p>
+
+
+<div class="stats"><div class="stat"><span class="v">104</span><span class="l">tests, all in CI</span></div><div class="stat"><span class="v">84</span><span class="l">catalogued metrics</span></div><div class="stat"><span class="v">5</span><span class="l">offline file importers</span></div><div class="stat"><span class="v">8</span><span class="l">product views</span></div></div>
+
+
+
+<section class="block">
+  <h2>Links</h2>
+  <div class="links"><a class="demo-primary" href="/vitalis/demo/">Try the recorded demo (synthetic data) &nearr;</a><a href="https://github.com/junmiron/vitalis" target="_blank" rel="noopener">GitHub &nearr;</a><a href="https://github.com/junmiron/vitalis/tree/main/docs" target="_blank" rel="noopener">Docs &nearr;</a><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">Contact &nearr;</a></div>
+</section>
+
+
+
+<nav class="toc" aria-label="On this page">
+  <a href="#demo">Demo</a><a href="#problem">Problem</a><a href="#decisions">Key decisions</a><a href="#terms">Terms</a><a href="#how">How it works</a><a href="#limitations">Limitations</a><a href="#next">Next steps</a>
+</nav>
+
+
+
+<section class="block" id="demo">
+  <h2>Demo</h2>
+  <p class="demo-cta"><a href="/vitalis/demo/">Try the recorded demo (synthetic data) &nearr;</a></p>
+  <p class="demo-intro">An eight-step, read-only walkthrough of actual app screens from the local synthetic demo run. This is not a live backend; no personal data is used.</p>
+
+  <div class="shots"><figure><a href="#shot-1-vitalis" aria-label="Enlarge screenshot 1"><img src="/assets/vitalis/screenshots/overview.png" alt="Vitalis screenshot: Overview: the synthetic demo pack after one click — trends, change points and associations computed on import."></a><figcaption>Overview: the synthetic demo pack after one click — trends, change points and associations computed on import.</figcaption></figure><figure><a href="#shot-2-vitalis" aria-label="Enlarge screenshot 2"><img src="/assets/vitalis/screenshots/explorer.png" alt="Vitalis screenshot: Explorer: one metric with its robust trend, confidence band and per-day outlier flags."></a><figcaption>Explorer: one metric with its robust trend, confidence band and per-day outlier flags.</figcaption></figure><figure><a href="#shot-3-vitalis" aria-label="Enlarge screenshot 3"><img src="/assets/vitalis/screenshots/digital-twin.png" alt="Vitalis screenshot: Digital Twin: an illustrative body shape driven by synthetic body-composition data — labelled illustration, never a diagnosis."></a><figcaption>Digital Twin: an illustrative body shape driven by synthetic body-composition data — labelled illustration, never a diagnosis.</figcaption></figure><figure><a href="#shot-4-vitalis" aria-label="Enlarge screenshot 4"><img src="/assets/vitalis/screenshots/labs.png" alt="Vitalis screenshot: Labs: values extracted from a lab PDF, held in the mandatory human-review queue."></a><figcaption>Labs: values extracted from a lab PDF, held in the mandatory human-review queue.</figcaption></figure><figure><a href="#shot-5-vitalis" aria-label="Enlarge screenshot 5"><img src="/assets/vitalis/screenshots/data-assistant.png" alt="Vitalis screenshot: Data Assistant: deterministic offline mode with no LLM running — the app is fully useful without one."></a><figcaption>Data Assistant: deterministic offline mode with no LLM running — the app is fully useful without one.</figcaption></figure><figure><a href="#shot-6-vitalis" aria-label="Enlarge screenshot 6"><img src="/assets/vitalis/screenshots/import.png" alt="Vitalis screenshot: Import: the five offline file sources and the one-click synthetic demo loader."></a><figcaption>Import: the five offline file sources and the one-click synthetic demo loader.</figcaption></figure></div>
+  <div class="lb" id="shot-1-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/overview.png" alt=""><p>Overview: the synthetic demo pack after one click — trends, change points and associations computed on import.</p></div><div class="lb" id="shot-2-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/explorer.png" alt=""><p>Explorer: one metric with its robust trend, confidence band and per-day outlier flags.</p></div><div class="lb" id="shot-3-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/digital-twin.png" alt=""><p>Digital Twin: an illustrative body shape driven by synthetic body-composition data — labelled illustration, never a diagnosis.</p></div><div class="lb" id="shot-4-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/labs.png" alt=""><p>Labs: values extracted from a lab PDF, held in the mandatory human-review queue.</p></div><div class="lb" id="shot-5-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/data-assistant.png" alt=""><p>Data Assistant: deterministic offline mode with no LLM running — the app is fully useful without one.</p></div><div class="lb" id="shot-6-vitalis"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/vitalis/screenshots/import.png" alt=""><p>Import: the five offline file sources and the one-click synthetic demo loader.</p></div>
+</section>
+
+
+
+<section class="block" id="tldr">
+  <h2>TL;DR</h2>
+  <ul class="tldr"><li><strong>What:</strong> An offline workspace for reviewing, comparing and summarizing personal wellness exports.</li><li><strong>You get:</strong> Deterministic trend, changepoint, outlier and association analysis; period comparisons; a Digital Twin view; and exportable HTML/PDF summaries.</li><li><strong>Why it&#39;s different:</strong> The core has no cloud dependencies. Statistics are deterministic; the optional assistant is local-only and checks its numbers against retrieved data.</li><li><strong>Runs on:</strong> Python 3.12 or 3.13; no GPU or LLM required. Optional Q&amp;A connects to LM Studio, Ollama or llama.cpp on loopback.</li><li><strong>Stack:</strong> Python, FastAPI, DuckDB, pandas/NumPy/SciPy; React, TypeScript, Vite, Tailwind CSS, ECharts and three.js.</li><li><strong>Status:</strong> Technical preview; MIT licensed.</li></ul>
+</section>
+
+
+<section class="block" id="problem">
+  <h2>Problem</h2>
+  <p>Personal health data sits in five vendor silos, each with its own export format, and consumer dashboards oversell casual correlations as insight. I wanted to find out whether one person&#39;s exports could be merged, quality-checked and analysed offline with honest statistics.</p>
+</section>
+
+
+<section class="block" id="decisions">
+  <h2>Key decisions</h2>
+
+  <h3>Why one embedded DuckDB file instead of a server database?</h3>
+  <p>Postgres would mean asking a single user to run a database server. One DuckDB file gives columnar, vectorized queries over imported time-series readings, lets duplicates from different sources resolve with an in-query precedence rule (QUALIFY ROW_NUMBER()), and keeps the whole archive portable: the file is the backup, and Parquet/ZIP export is one step.</p>
+  <p class="decision-source"><a href="https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-001-single-embedded-duckdb-store" target="_blank" rel="noopener">ADR-001: Single embedded DuckDB store</a></p>
+
+  <h3>Why zero cloud connectors, even where OAuth exists?</h3>
+  <p>API integrations would tie the project&#39;s reproducibility to vendor keys, rate limits and consent screens that change yearly. Accepting only local file exports means anyone can evaluate the entire stack offline in minutes, and the privacy claim is structural — there is no outbound path to leak through — rather than a promise in a settings menu.</p>
+  <p class="decision-source"><a href="https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-003-offline-file-exports-only-zero-cloud-connectors" target="_blank" rel="noopener">ADR-003: Offline file exports only</a></p>
+
+  <h3>Why deterministic statistics before any AI?</h3>
+  <p>Every trend, changepoint and association on the page comes from tested, reproducible code. The LLM never computes: it may only call read-only queries and restate their results, and every number it prints is checked against an allow-list of what the database actually returned that turn. That ordering is what lets the assistant exist at all next to health-adjacent data.</p>
+  <p class="decision-source"><a href="https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-004-dual-gate-compliance-firewall-optional-loopback-llm" target="_blank" rel="noopener">ADR-004: Dual-gate compliance firewall</a></p>
+
+  <h3>Why a mandatory human-review queue for lab PDFs?</h3>
+  <p>PDF table extraction is inherently error-prone, and a silently wrong lab value would poison every downstream statistic. Extracted values therefore sit in a review queue until confirmed — the import is honest about its own uncertainty instead of pretending to OCR confidence.</p>
+  <p class="decision-source"><a href="https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-005-mandatory-lab-review-queue-static-reference-catalog" target="_blank" rel="noopener">ADR-005: Mandatory lab review queue</a></p>
+
+</section>
+
+
+
+<section class="block" id="terms">
+  <h2>Terms</h2>
+  <ul><li><strong>DuckDB</strong> — A fast analytical database that is just a single file on your disk — no server to run, nothing leaves the machine.</li><li><strong>Theil–Sen slope</strong> — A robust way to measure a trend over time that resists a few extreme readings.</li><li><strong>Changepoint detection</strong> — A statistical search for the moments where a series genuinely shifts level, instead of eyeballing a wiggly line.</li><li><strong>False-discovery rate (q-value)</strong> — A correction that keeps findings honest when hundreds of correlations are tested at once — most random pairs correlate with something.</li><li><strong>FHIR Bundle</strong> — The standard JSON format health systems use to exchange records; Vitalis reads bundles you already have as local files.</li></ul>
+</section>
+
+
+
+<section class="block" id="how">
+  <h2>How it works</h2>
+
+  <h3>How does data get in — without the cloud?</h3>
+  <p class="section-summary"><strong>Local exports from five source families plus manual entry; no vendor API or OAuth.</strong></p>
+  <p>Five hardened offline importers plus manual entry: Apple Health export.zip/export.xml, Google Takeout and Health Connect ZIP/JSON/CSV, Renpho scale CSVs (English and Spanish), lab-report PDFs parsed with PyMuPDF, and local FHIR R4/R5 Bundle JSON. There are no online connectors by design: no OAuth tokens, no vendor APIs, no scraping. Duplicate and conflicting readings from different devices are resolved by a deterministic source-precedence rule (QUALIFY ROW_NUMBER()) inside the database, with out-of-range values parked in a bounded quarantine instead of being silently dropped.</p>
+
+  <h3>Where does everything live?</h3>
+  <p class="section-summary"><strong>One portable embedded database, with a local audit trail.</strong></p>
+  <p>One embedded DuckDB file (var/vitalis.duckdb): time-series observations, the lab review queue, analysis snapshots and audit trail in a single vectorized, columnar store. Every write path appends to a SHA-256 hash-chained local audit log, so the record of what was imported and when can be verified after the fact. Everything also exports to Parquet/ZIP for portability.</p>
+
+  <h3>What statistics run on your data?</h3>
+  <p class="section-summary"><strong>Robust trends, shifts, outliers, associations and period comparisons.</strong></p>
+  <p>All deterministic and reproducible, no black boxes. Trends: calendar-day Theil–Sen slopes with moving-block bootstrap 95% confidence intervals and Hamed–Rao autocorrelation-corrected Mann–Kendall tests. Changepoints: PELT and optimal partitioning on AR(1)-prewhitened series, classified step-vs-ramp by BIC, with Hedges&#39; g effect sizes. Outliers: rolling median/MAD bands per metric plus Ledoit–Wolf shrinkage Mahalanobis distances for multivariate state drift. Associations: lagged Spearman and partial correlations with effective-sample-size correction and Benjamini–Hochberg q-values — strictly observational, never causal. Comparisons: Hodges–Lehmann shift, Mann–Whitney U, Cliff&#39;s delta, plus weekday and monthly seasonality profiles.</p>
+
+  <h3>What is the Digital Twin?</h3>
+  <p class="section-summary"><strong>A 3D illustration driven by recorded body-composition data, not a medical image.</strong></p>
+  <p>An illustrative 3D body in the browser that takes the shape implied by your recorded body-composition data. Two realism presets ship: Study (a procedurally generated MIT-licensed mesh) and Studio (a MakeHuman-derived CC0 mesh), each with its own calibration table driving 14 morph targets, rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements; the twin&#39;s values are never sent to the LLM or included in exports.</p>
+
+  <h3>How does the optional AI assistant stay honest?</h3>
+  <p class="section-summary"><strong>A loopback-only model, two compliance gates, grounded numbers and a deterministic fallback.</strong></p>
+  <p>The Data Assistant connects only to an OpenAI-compatible server you run on loopback (LM Studio, Ollama, llama.cpp). Each question passes Gate 1 — a deterministic pre-inference screen for six prohibited intent categories in English and Spanish (diagnosis, prediction, risk rating, medication, treatment, prescriptive plans) — and each answer passes Gate 2: every number in the prose must appear verbatim in the database results of the turn, causal and prescriptive phrasing is rejected, and links are restricted to a static allowlist of public-health domains. With no local model running, the app falls back to deterministic statistical summaries, and lab-PDF values wait in a mandatory human review queue before anything reads them.</p>
+
+  <h3>How do you run it?</h3>
+  <p class="section-summary"><strong>Three commands, zero GPU; synthetic data is optional and starts empty.</strong></p>
+  <p>Three commands: uv sync --extra pdf --extra llm, npm ci &amp;&amp; npm run build in apps/web, then python -m vitalis.api.main opens the app on http://127.0.0.1:8777. It starts empty; one button loads a freshly generated zero-PHI synthetic pack (Apple, Google, Renpho and six lab markers) so the whole stack can be evaluated in about a minute, GPU-free. A confirmed reset deletes all local data under an operation lock with idempotent retries.</p>
+
+  <h3>What does the test suite cover?</h3>
+  <p class="section-summary"><strong>104 tests plus lint, security, API-schema and frontend gates in CI.</strong></p>
+  <p>A 104-test offline pytest suite covering the analytics (trends, changepoints, outliers, associations), all importers, the FastAPI contract end to end, the body-model solver, units and database behaviour, lab timestamp handling, the LLM policy firewall, security and config checks, architecture guards that enforce module layering, and reproducible synthetic fixtures. CI runs the whole gate on every push: pytest, ruff lint and format, a security review script, API type generation and the web typecheck.</p>
+
+</section>
+
+
+
+<section class="block">
+  <h2>Stack</h2>
+  <div class="chips"><span>Python 3.12/3.13</span><span>FastAPI</span><span>DuckDB</span><span>pandas</span><span>NumPy</span><span>SciPy</span><span>PyMuPDF</span><span>React 19</span><span>TypeScript</span><span>Vite</span><span>Tailwind CSS v4</span><span>Apache ECharts</span><span>three.js</span></div>
+</section>
+
+
+
+<section class="block" id="sample">
+  <h2>Sample output</h2>
+  <p>A real run on the app&#39;s freshly generated zero-PHI synthetic pack (Apple, Google, Renpho and six lab markers) imported end to end in the offline instance. The line below is from its statistical summary: a gradual (&#34;ramp&#34;) shift detected in the synthetic body-fat percentage, with the size of the change — an exploratory observation about generated data, not a diagnosis.</p>
+  <p class="sample-question">body.fat.pct (2026-10-20): 24.581 -&gt; 23.422 (delta -1.159, ramp)</p>
+
+  <div class="links"><a href="/assets/vitalis/sample/vitalis-statistical-summary.html" download>vitalis-statistical-summary.html &nearr;</a><a href="/assets/vitalis/sample/vitalis-statistical-summary.pdf" download>vitalis-statistical-summary.pdf &nearr;</a></div>
+
+
+</section>
+
+
+
+<section class="block" id="limitations">
+  <h2>Limitations</h2>
+  <ul><li>Educational and exploratory by design: not a medical device; no diagnoses, risk assessments, predictions or treatment advice, and its outputs must not be relied on for any medical decision.</li><li>Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims.</li><li>Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it.</li><li>The local API is single-user and unauthenticated, intended for loopback use on your own machine.</li><li>Conversational Q&amp;A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead.</li><li>The Digital Twin&#39;s regional body splits and morph deltas are fixed visualisation heuristics, not body measurements.</li></ul>
+</section>
+
+
+
+<section class="block" id="next">
+  <h2>Next steps</h2>
+  <div class="roadmap"><article class="roadmap-group"><h3>Now</h3><ul><li>Publish a recorded demo with synthetic data and tag the v2.0.0 release.</li><li>Evaluate local models, including MedGemma, against the compliance firewall.</li></ul></article><article class="roadmap-group"><h3>Next</h3><ul><li>Add more import sources, including additional scale vendors and Samsung Health.</li><li>Build a generic CSV mapper, exportable findings and a data-quality view.</li></ul></article><article class="roadmap-group"><h3>Later</h3><ul><li>Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins.</li><li>Explore an optional OpenAI Health integration, opt-in and separate from the offline core.</li></ul></article></div>
+
+</section>
+
+
+
+<section class="block">
+  <h2>Result</h2>
+  <p class="metric">A reproducible offline analysis pipeline, from synthetic exports through statistical summaries, with no cloud or GPU required.</p>
+</section>
+
+
+
+</main>
+<footer class="site"><div class="wrap">Built and maintained by junmiron. <span class="footer-links"><a href="https://www.linkedin.com/in/juanmanuelmiron/">LinkedIn</a><a href="https://github.com/junmiron">GitHub</a><a href="mailto:junmiron@gmail.com">Email</a></span></div></footer>
+</body>
+</html>

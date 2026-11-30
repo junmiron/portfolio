@@ -67,6 +67,7 @@
   .chips span { display: inline-block; background: #1a2030; border: 1px solid var(--border); border-radius: 999px;
                 padding: 3px 12px; font-size: 13px; margin: 0 6px 6px 0; color: var(--text); }
   .links a { display: inline-block; margin-right: 18px; font-weight: 500; }
+  .links a.demo-primary { border: 1px solid var(--accent); border-radius: 7px; padding: 7px 12px; background: #1a2030; font-weight: 700; margin-right: 12px; }
   .demo-cta { margin: 0 0 12px; font-size: 15px; }
   .demo-cta a { font-weight: 600; }
   .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
@@ -77,6 +78,24 @@
   .demo-video video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
   .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
   .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .shots figure { margin: 0; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .lb { position: fixed; inset: 0; background: rgba(5,7,10,.93); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 4vh 4vw; }
+  .lb:target { display: flex; }
+  .lb img { max-width: 92vw; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+  .lb p { color: var(--text); font-size: 14px; margin-top: 10px; }
+  .lb .lb-close { position: absolute; top: 12px; right: 20px; color: var(--text); font-size: 30px; line-height: 1; text-decoration: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 8px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .toc { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+  .toc a { color: var(--muted); margin-right: 14px; display: inline-block; }
+  .section-summary { margin-bottom: 4px; }
+  .decision-source { font-size: 13px; margin-top: -8px; }
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .roadmap-group { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 12px 16px; }
+  .roadmap-group h3 { margin-top: 0; }
   video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
   .metric { font-size: 20px; font-weight: 600; color: var(--text); }
   footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; padding: 24px 0 40px; }
@@ -96,14 +115,22 @@
 <p class="context">Built as my Master&#39;s thesis in Artificial Intelligence on multi-agent requirements elicitation, designed and built by me. The app, files, indexes and rendering run locally. Remote model profiles send interview content to their provider; fully offline use requires a local model. Web RAG only fetches URLs listed in SITES (lib/rag_config.yaml).</p>
 
 
+
+
 <section class="block">
   <h2>Links</h2>
-  <div class="links"><a href="https://github.com/junmiron/ba-gpt" target="_blank" rel="noopener">GitHub &nearr;</a><a href="/ba-gpt/demo/">Demo replay &nearr;</a><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">Contact &nearr;</a></div>
+  <div class="links"><a class="demo-primary" href="/ba-gpt/demo/">Demo replay &nearr;</a><a href="https://github.com/junmiron/ba-gpt" target="_blank" rel="noopener">GitHub &nearr;</a><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">Contact &nearr;</a></div>
 </section>
 
 
 
-<section class="block">
+<nav class="toc" aria-label="On this page">
+  <a href="#demo">Demo</a><a href="#problem">Problem</a><a href="#terms">Terms</a><a href="#how">How it works</a><a href="#limitations">Limitations</a><a href="#next">Next steps</a>
+</nav>
+
+
+
+<section class="block" id="demo">
   <h2>Demo</h2>
   <p class="demo-cta"><a href="/ba-gpt/demo/">Run the interactive interview replay &nearr;</a> — a real session, paused, sped up, with the internal agent messages on or off.</p>
   <p class="demo-intro">The same session, shown two ways: a short stakeholder overview first, then the technical walkthrough.</p>
@@ -128,48 +155,56 @@
 
   </div>
 
-  <div class="shots"><img src="/assets/ba-gpt/screenshots/ba-gpt-react-ui.png" alt="BA-GPT screenshot"><img src="/assets/ba-gpt/screenshots/1-interview.jpg" alt="BA-GPT screenshot"><img src="/assets/ba-gpt/screenshots/2-settings.jpg" alt="BA-GPT screenshot"></div>
+  <div class="shots"><figure><a href="#shot-1-ba-gpt" aria-label="Enlarge screenshot 1"><img src="/assets/ba-gpt/screenshots/ba-gpt-react-ui.png" alt="BA-GPT screenshot"></a></figure><figure><a href="#shot-2-ba-gpt" aria-label="Enlarge screenshot 2"><img src="/assets/ba-gpt/screenshots/1-interview.jpg" alt="BA-GPT screenshot"></a></figure><figure><a href="#shot-3-ba-gpt" aria-label="Enlarge screenshot 3"><img src="/assets/ba-gpt/screenshots/2-settings.jpg" alt="BA-GPT screenshot"></a></figure></div>
+  <div class="lb" id="shot-1-ba-gpt"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/ba-gpt/screenshots/ba-gpt-react-ui.png" alt=""></div><div class="lb" id="shot-2-ba-gpt"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/ba-gpt/screenshots/1-interview.jpg" alt=""></div><div class="lb" id="shot-3-ba-gpt"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/ba-gpt/screenshots/2-settings.jpg" alt=""></div>
 </section>
 
 
 
-<section class="block">
+<section class="block" id="tldr">
   <h2>TL;DR</h2>
   <ul class="tldr"><li><strong>What:</strong> A 10-agent team that interviews stakeholders and drafts a traceable functional spec.</li><li><strong>You get:</strong> The spec in HTML (the recommended way to read it), PDF (for signed or printed copies) and Markdown (the best base for AI coding agents), a Mermaid process diagram, and a timestamped Q&amp;A trail.</li><li><strong>Why it&#39;s trustworthy:</strong> Every section traces to a logged answer. If a section is missing, a deterministic fallback fills it rather than letting the model invent one.</li><li><strong>Runs on:</strong> The app runs on your machine. Local LLMs keep model calls local; cloud LLMs (OpenAI, Azure, Groq and more) receive interview content.</li><li><strong>Stack:</strong> Python, AutoGen (SelectorGroupChat), FastAPI, React, TypeScript, Vite, ChromaDB/RAG, MCP, Mermaid, Pandoc + Typst.</li><li><strong>Status:</strong> Technical preview (v1.3.0), MIT licensed.</li></ul>
 </section>
 
 
-<section class="block">
+<section class="block" id="problem">
   <h2>Problem</h2>
   <p>Requirements work is the slow part of delivery. I wanted to find out whether an agent team could own the interview and draft the spec, with every claim traceable to a logged answer.</p>
 </section>
 
 
-<section class="block">
-  <h2>How it works</h2>
 
-  <h3>How does the 10-agent pipeline work?</h3>
-  <p>Ten agents sit in one AutoGen 0.7.5 SelectorGroupChat. The planning agent decomposes the task and hands off with [ASSIGNMENT] markers; the interviewer asks one question per turn and every Q&amp;A pair is saved to interview.jsonl. A summarizer requires the exact phrase APPROVE SUMMARY. The writer, glossary and use-case agents draft the spec; a checker bounces missing sections back up to three rounds, then a deterministic fallback fills the gaps. A diagram creator and a Mermaid reviewer produce the process diagram. Only terminate_agent can end a run, and only after the deliverables are written.</p>
 
-  <h3>How is the interview budgeted?</h3>
-  <p>Runs are capped by MAX_MESSAGES (default 300) and can only be ended by terminate_agent. The interviewer asks exactly one question per turn, and while the team waits for an answer, only the user may speak. Hand-offs are driven by explicit markers, not free conversation, so a run cannot drift or loop.</p>
-
-  <h3>What do you get at the end of a run?</h3>
-  <p>A session folder with the 9-section FSD in Markdown (Title Page, Introduction, Scope, Functional Requirements, Non-Functional Requirements, User Roles &amp; Personas, Assumptions &amp; Constraints, Use Cases, Glossary), plus open items, dependencies and risks; a Typst-typeset PDF with cover page and linked contents; self-contained HTML with the diagram inlined as vector SVG; the Mermaid source plus rendered PNG and SVG; and a timestamped Q&amp;A audit trail. Tall diagrams are split into page-sized bands so nothing is clipped.</p>
-
-  <h3>How do you run it?</h3>
-  <p>Python 3.11 or 3.13, Node with mermaid-cli for diagrams, and an LLM of your choice — local (Ollama, LM Studio) or cloud (OpenAI, Azure, Groq). Cloud providers need their API key, configurable per model lane from the in-app settings page. There is no hosted live run, but a recorded replay of a full session plays in the browser with no install and no key.</p>
-
-  <h3>What does the test suite cover?</h3>
-  <p>An offline pytest suite runs the whole 10-agent pipeline end to end with a scripted model client: no API key, no network. It covers selector routing, the termination guard, config hygiene, the FastAPI contract, transcript ingestion, spec continuation and Typst rendering.</p>
-
+<section class="block" id="terms">
+  <h2>Terms</h2>
+  <ul><li><strong>AutoGen</strong> — Microsoft&#39;s open-source framework for building conversations between several AI agents.</li><li><strong>SelectorGroupChat</strong> — AutoGen&#39;s mode where all agents share one conversation and a selector picks which one speaks each turn.</li><li><strong>MCP (Model Context Protocol)</strong> — An open standard for plugging external tools into an AI app. BA-GPT runs two MCP servers: one renders the process diagram, the other exports the documents.</li></ul>
 </section>
 
 
 
-<section class="block">
-  <h2>Terms</h2>
-  <ul><li><strong>AutoGen</strong> — Microsoft&#39;s open-source framework for building conversations between several AI agents.</li><li><strong>SelectorGroupChat</strong> — AutoGen&#39;s mode where all agents share one conversation and a selector picks which one speaks each turn.</li><li><strong>MCP (Model Context Protocol)</strong> — An open standard for plugging external tools into an AI app. BA-GPT runs two MCP servers: one renders the process diagram, the other exports the documents.</li></ul>
+<section class="block" id="how">
+  <h2>How it works</h2>
+
+  <h3>How does the 10-agent pipeline work?</h3>
+
+  <p>Ten agents sit in one AutoGen 0.7.5 SelectorGroupChat. The planning agent decomposes the task and hands off with [ASSIGNMENT] markers; the interviewer asks one question per turn and every Q&amp;A pair is saved to interview.jsonl. A summarizer requires the exact phrase APPROVE SUMMARY. The writer, glossary and use-case agents draft the spec; a checker bounces missing sections back up to three rounds, then a deterministic fallback fills the gaps. A diagram creator and a Mermaid reviewer produce the process diagram. Only terminate_agent can end a run, and only after the deliverables are written.</p>
+
+  <h3>How is the interview budgeted?</h3>
+
+  <p>Runs are capped by MAX_MESSAGES (default 300) and can only be ended by terminate_agent. The interviewer asks exactly one question per turn, and while the team waits for an answer, only the user may speak. Hand-offs are driven by explicit markers, not free conversation, so a run cannot drift or loop.</p>
+
+  <h3>What do you get at the end of a run?</h3>
+
+  <p>A session folder with the 9-section FSD in Markdown (Title Page, Introduction, Scope, Functional Requirements, Non-Functional Requirements, User Roles &amp; Personas, Assumptions &amp; Constraints, Use Cases, Glossary), plus open items, dependencies and risks; a Typst-typeset PDF with cover page and linked contents; self-contained HTML with the diagram inlined as vector SVG; the Mermaid source plus rendered PNG and SVG; and a timestamped Q&amp;A audit trail. Tall diagrams are split into page-sized bands so nothing is clipped.</p>
+
+  <h3>How do you run it?</h3>
+
+  <p>Python 3.11 or 3.13, Node with mermaid-cli for diagrams, and an LLM of your choice — local (Ollama, LM Studio) or cloud (OpenAI, Azure, Groq). Cloud providers need their API key, configurable per model lane from the in-app settings page. There is no hosted live run, but a recorded replay of a full session plays in the browser with no install and no key.</p>
+
+  <h3>What does the test suite cover?</h3>
+
+  <p>An offline pytest suite runs the whole 10-agent pipeline end to end with a scripted model client: no API key, no network. It covers selector routing, the termination guard, config hygiene, the FastAPI contract, transcript ingestion, spec continuation and Typst rendering.</p>
+
 </section>
 
 
@@ -181,7 +216,7 @@
 
 
 
-<section class="block">
+<section class="block" id="sample">
   <h2>Sample output</h2>
   <p>A real session: a laundry-service shop app, run end to end.</p>
   <p class="sample-question">QUESTION: What is the primary end-to-end service flow for the Laundry Service Shop app, from customer request pickup to delivery?</p>
@@ -193,14 +228,14 @@
 
 
 
-<section class="block">
+<section class="block" id="limitations">
   <h2>Limitations</h2>
   <ul><li>The interview is interactive: a human must answer every question unless human simulation is enabled.</li><li>The interviewer records answers and flags unconfirmed values as open items, but does not yet challenge a requested feature or contradictions between answers (see Next steps: post-spec review).</li><li>The summarizer only accepts the exact phrase APPROVE SUMMARY.</li><li>The config endpoint is unauthenticated and intended for local, single-user use.</li><li>The Chainlit view is a debug surface, not a finished product; the React UI is the front-end.</li></ul>
 </section>
 
 
 
-<section class="block">
+<section class="block" id="next">
   <h2>Next steps</h2>
   <p>Post-spec review steps (planned, not implemented): first, process review and improvement—map the current process and ask which decision or outcome to improve; then research and recommendations; then benchmark similar products to suggest questions and candidate targets for the owner to confirm. Benchmarking needs web access and will be opt-in, off by default. A consistency review after new information is also planned: re-check the whole spec for conflicts, list changed sections, and require the owner to confirm before accepting the update. Docker/Compose packaging and /api/config authentication before non-local deployment are also planned.</p>
 </section>

@@ -8,17 +8,27 @@
 {% if app.intro %}<p class="intro">{{ app.intro }}</p>{% endif %}
 {% if app.context %}<p class="context">{{ app.context }}</p>{% endif %}
 
-{% if app.links.github or app.links.huggingface or app.links.demo or app.links.contact %}
+{% if app.stats %}
+<div class="stats">{% for st in app.stats %}<div class="stat"><span class="v">{{ st.value }}</span><span class="l">{{ st.label }}</span></div>{% endfor %}</div>
+{% endif %}
+
+{% if app.links.github or app.links.huggingface or app.links.demo or app.links.contact or app.links.docs %}
 <section class="block">
   <h2>Links</h2>
-  <div class="links">{% if app.links.github %}<a href="{{ app.links.github }}" target="_blank" rel="noopener">GitHub &nearr;</a>{% endif %}{% if app.links.huggingface %}<a href="{{ app.links.huggingface }}" target="_blank" rel="noopener">Hugging Face &nearr;</a>{% endif %}{% if app.links.demo %}<a href="{{ app.links.demo }}">Demo replay &nearr;</a>{% endif %}{% if app.links.contact %}<a href="{{ app.links.contact }}" target="_blank" rel="noopener">Contact &nearr;</a>{% endif %}</div>
+  <div class="links">{% if app.links.demo %}<a class="demo-primary" href="{{ app.links.demo }}">{{ app.demo_cta or "Demo replay" }} &nearr;</a>{% endif %}{% if app.links.github %}<a href="{{ app.links.github }}" target="_blank" rel="noopener">GitHub &nearr;</a>{% endif %}{% if app.links.huggingface %}<a href="{{ app.links.huggingface }}" target="_blank" rel="noopener">Hugging Face &nearr;</a>{% endif %}{% if app.links.docs %}<a href="{{ app.links.docs }}" target="_blank" rel="noopener">Docs &nearr;</a>{% endif %}{% if app.links.contact %}<a href="{{ app.links.contact }}" target="_blank" rel="noopener">Contact &nearr;</a>{% endif %}</div>
 </section>
 {% endif %}
 
+{% if app.sections %}
+<nav class="toc" aria-label="On this page">
+  {% if app._videos or app._shots or app.links.demo %}<a href="#demo">Demo</a>{% endif %}<a href="#problem">Problem</a>{% if app.decisions %}<a href="#decisions">Key decisions</a>{% endif %}{% if app.glossary %}<a href="#terms">Terms</a>{% endif %}<a href="#how">How it works</a>{% if app.limitations %}<a href="#limitations">Limitations</a>{% endif %}{% if app.next_steps or app.roadmap %}<a href="#next">Next steps</a>{% endif %}
+</nav>
+{% endif %}
+
 {% if app._videos or app._shots or app.links.demo %}
-<section class="block">
+<section class="block" id="demo">
   <h2>Demo</h2>
-  {% if app.links.demo %}<p class="demo-cta"><a href="{{ app.links.demo }}">Run the interactive interview replay &nearr;</a> — a real session, paused, sped up, with the internal agent messages on or off.</p>{% endif %}
+  {% if app.links.demo %}<p class="demo-cta"><a href="{{ app.links.demo }}">{% if app.demo_cta %}{{ app.demo_cta }}{% else %}Run the interactive interview replay{% endif %} &nearr;</a>{% if not app.demo_cta %} — a real session, paused, sped up, with the internal agent messages on or off.{% endif %}</p>{% endif %}
   {% if app.demo_intro %}<p class="demo-intro">{{ app.demo_intro }}</p>{% endif %}
   {% if app._videos %}
   <div class="demo-videos">
@@ -33,36 +43,49 @@
     {% endfor %}
   </div>
   {% endif %}
-  {% if app._shots %}<div class="shots">{% for s in app._shots %}<img src="{{ s }}" alt="{{ app.name }} screenshot">{% endfor %}</div>{% endif %}
+  {% if app._shots %}<div class="shots">{% for s in app._shots %}<figure><a href="#shot-{{ loop.index }}-{{ app.slug }}" aria-label="Enlarge screenshot {{ loop.index }}">{% if s is mapping %}<img src="{{ s.src }}" alt="{{ app.name }} screenshot{% if s.caption %}: {{ s.caption }}{% endif %}">{% else %}<img src="{{ s }}" alt="{{ app.name }} screenshot">{% endif %}</a>{% if s is mapping and s.caption %}<figcaption>{{ s.caption }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+  {% for s in app._shots %}<div class="lb" id="shot-{{ loop.index }}-{{ app.slug }}"><a class="lb-close" href="#demo" aria-label="Close">&times;</a>{% if s is mapping %}<img src="{{ s.src }}" alt="">{% if s.caption %}<p>{{ s.caption }}</p>{% endif %}{% else %}<img src="{{ s }}" alt="">{% endif %}</div>{% endfor %}{% endif %}
 </section>
 {% endif %}
 
 {% if app.tldr %}
-<section class="block">
+<section class="block" id="tldr">
   <h2>TL;DR</h2>
   <ul class="tldr">{% for item in app.tldr %}<li><strong>{{ item.label }}:</strong> {{ item.text }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
 
-<section class="block">
+<section class="block" id="problem">
   <h2>Problem</h2>
   <p>{{ app.problem }}</p>
 </section>
 
-{% if app.sections %}
-<section class="block">
-  <h2>How it works</h2>
-  {% for s in app.sections %}
-  <h3>{{ s.title }}</h3>
-  <p>{{ s.body }}</p>
+{% if app.decisions %}
+<section class="block" id="decisions">
+  <h2>Key decisions</h2>
+  {% for d in app.decisions %}
+  <h3>{{ d.title }}</h3>
+  <p>{{ d.body }}</p>
+  {% if d.source %}<p class="decision-source"><a href="{{ d.source_url }}" target="_blank" rel="noopener">{{ d.source }}</a></p>{% endif %}
   {% endfor %}
 </section>
 {% endif %}
 
 {% if app.glossary %}
-<section class="block">
+<section class="block" id="terms">
   <h2>Terms</h2>
   <ul>{% for g in app.glossary %}<li><strong>{{ g.term }}</strong> — {{ g.def }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if app.sections %}
+<section class="block" id="how">
+  <h2>How it works</h2>
+  {% for s in app.sections %}
+  <h3>{{ s.title }}</h3>
+  {% if s.summary %}<p class="section-summary"><strong>{{ s.summary }}</strong></p>{% endif %}
+  <p>{{ s.body }}</p>
+  {% endfor %}
 </section>
 {% endif %}
 
@@ -74,7 +97,7 @@
 {% endif %}
 
 {% if app.sample %}
-<section class="block">
+<section class="block" id="sample">
   <h2>Sample output</h2>
   <p>{{ app.sample.note }}</p>
   {% if app.sample.quote %}<p class="sample-question">{{ app.sample.quote }}</p>{% endif %}
@@ -86,16 +109,17 @@
 {% endif %}
 
 {% if app.limitations %}
-<section class="block">
+<section class="block" id="limitations">
   <h2>Limitations</h2>
   <ul>{% for t in app.limitations %}<li>{{ t }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
 
-{% if app.next_steps %}
-<section class="block">
+{% if app.next_steps or app.roadmap %}
+<section class="block" id="next">
   <h2>Next steps</h2>
-  <p>{{ app.next_steps }}</p>
+  {% if app.roadmap %}<div class="roadmap">{% for group in app.roadmap %}<article class="roadmap-group"><h3>{{ group.label }}</h3><ul>{% for item in group["items"] %}<li>{{ item }}</li>{% endfor %}</ul></article>{% endfor %}</div>
+  {% else %}<p>{{ app.next_steps }}</p>{% endif %}
 </section>
 {% endif %}
 
