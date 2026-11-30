@@ -10,9 +10,10 @@ links:
   github: https://github.com/junmiron/vitalis
   docs: https://github.com/junmiron/vitalis/tree/main/docs
   contact: https://www.linkedin.com/in/juanmanuelmiron/
-  demo: /vitalis/demo/
-demo_cta: "Try the recorded demo (synthetic data)"
-demo_intro: "An eight-step, read-only walkthrough of actual app screens from the local synthetic demo run. This is not a live backend; no personal data is used."
+  demo: https://vitalis-demo-jun-9193.vercel.app/
+  demo_recorded: /vitalis/demo/
+demo_cta: "Launch the interactive demo (synthetic data)"
+demo_intro: "The real app, read-only in your browser: a static build running the same offline analytics over a synthetic data pack, with staged Data Assistant answers. Import, reset and settings are disabled, nothing is uploaded, and no backend runs behind it. Prefer a guided tour? The recorded eight-step walkthrough below shows every screen with captions."
 stats:
   - {value: "104", label: "tests, all in CI"}
   - {value: "84", label: "catalogued metrics"}

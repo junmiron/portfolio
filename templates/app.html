@@ -28,7 +28,7 @@
 {% if app._videos or app._shots or app.links.demo %}
 <section class="block" id="demo">
   <h2>Demo</h2>
-  {% if app.links.demo %}<p class="demo-cta"><a href="{{ app.links.demo }}">{% if app.demo_cta %}{{ app.demo_cta }}{% else %}Run the interactive interview replay{% endif %} &nearr;</a>{% if not app.demo_cta %} — a real session, paused, sped up, with the internal agent messages on or off.{% endif %}</p>{% endif %}
+  {% if app.links.demo %}<p class="demo-cta"><a href="{{ app.links.demo }}"{% if app.links.demo.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{% if app.demo_cta %}{{ app.demo_cta }}{% else %}Run the interactive interview replay{% endif %} &nearr;</a>{% if not app.demo_cta %} — a real session, paused, sped up, with the internal agent messages on or off.{% endif %}{% if app.links.demo_recorded %} <span class="demo-alt">Or <a href="{{ app.links.demo_recorded }}">watch the recorded walkthrough</a>.</span>{% endif %}</p>{% endif %}
   {% if app.demo_intro %}<p class="demo-intro">{{ app.demo_intro }}</p>{% endif %}
   {% if app._videos %}
   <div class="demo-videos">
