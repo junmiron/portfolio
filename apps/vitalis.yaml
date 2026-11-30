@@ -56,7 +56,7 @@ sections:
     body: "All deterministic and reproducible, no black boxes. Trends: calendar-day Theil–Sen slopes with moving-block bootstrap 95% confidence intervals and Hamed–Rao autocorrelation-corrected Mann–Kendall tests. Changepoints: PELT and optimal partitioning on AR(1)-prewhitened series, classified step-vs-ramp by BIC, with Hedges' g effect sizes. Outliers: rolling median/MAD bands per metric plus Ledoit–Wolf shrinkage Mahalanobis distances for multivariate state drift. Associations: lagged Spearman and partial correlations with effective-sample-size correction and Benjamini–Hochberg q-values — strictly observational, never causal. Comparisons: Hodges–Lehmann shift, Mann–Whitney U, Cliff's delta, plus weekday and monthly seasonality profiles."
   - title: "What is the Digital Twin?"
     summary: "A 3D illustration driven by recorded body-composition data, not a medical image."
-    body: "An illustrative 3D body in the browser that takes the shape implied by your recorded body-composition data. Two realism presets ship: Study (a procedurally generated MIT-licensed mesh) and Studio (a MakeHuman-derived CC0 mesh), each with its own calibration table driving 14 morph targets, rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements; the twin's values are never sent to the LLM or included in exports."
+    body: "An illustrative 3D body in the browser. Its shape comes from Anny, an open-source (Apache 2.0), differentiable body model from NAVER LABS Europe. Anny's semantic controls, such as weight and muscle mass, let the twin follow your recorded scale and bioimpedance (BIA) body-composition data. It replaces the MakeHuman-derived mesh used in earlier versions. Rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements, and the twin's values are never sent to the LLM or included in exports. Body model: Anny by NAVER LABS Europe (Apache 2.0)."
   - title: "How does the optional AI assistant stay honest?"
     summary: "A loopback-only model, two compliance gates, grounded numbers and a deterministic fallback."
     body: "The Data Assistant connects only to an OpenAI-compatible server you run on loopback (LM Studio, Ollama, llama.cpp). Each question passes Gate 1 — a deterministic pre-inference screen for six prohibited intent categories in English and Spanish (diagnosis, prediction, risk rating, medication, treatment, prescriptive plans) — and each answer passes Gate 2: every number in the prose must appear verbatim in the database results of the turn, causal and prescriptive phrasing is rejected, and links are restricted to a static allowlist of public-health domains. With no local model running, the app falls back to deterministic statistical summaries, and lab-PDF values wait in a mandatory human review queue before anything reads them."
@@ -83,13 +83,15 @@ decisions:
     body: "PDF table extraction is inherently error-prone, and a silently wrong lab value would poison every downstream statistic. Extracted values therefore sit in a review queue until confirmed — the import is honest about its own uncertainty instead of pretending to OCR confidence."
     source: "ADR-005: Mandatory lab review queue"
     source_url: "https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-005-mandatory-lab-review-queue-static-reference-catalog"
+  - title: "Why Anny for the Digital Twin?"
+    body: "A body model with interpretable controls (weight, muscle) lets the twin follow scale and BIA data directly, with no learned latent space to explain. Its Apache 2.0 licence fits the project's MIT licence, so everything can be redistributed. It is also differentiable, which leaves room to fit parameters to measurements later."
 limitations:
   - "Educational and exploratory by design: not a medical device; no diagnoses, risk assessments, predictions or treatment advice, and its outputs must not be relied on for any medical decision."
   - "Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims."
   - "Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it."
   - "The local API is single-user and unauthenticated, intended for loopback use on your own machine."
   - "Conversational Q&A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead."
-  - "The Digital Twin's regional body splits and morph deltas are fixed visualisation heuristics, not body measurements."
+  - "The Digital Twin maps scale and BIA values to Anny's shape controls using fixed visualisation heuristics. It is an illustration, not a body measurement."
 glossary:
   - term: "DuckDB"
     def: "A fast analytical database that is just a single file on your disk — no server to run, nothing leaves the machine."
@@ -101,6 +103,8 @@ glossary:
     def: "A correction that keeps findings honest when hundreds of correlations are tested at once — most random pairs correlate with something."
   - term: "FHIR Bundle"
     def: "The standard JSON format health systems use to exchange records; Vitalis reads bundles you already have as local files."
+  - term: "Anny"
+    def: "An open-source parametric human body model from NAVER LABS Europe. Controls like weight and muscle mass reshape a 3D body."
 roadmap:
   - label: "Now"
     items:
@@ -114,4 +118,5 @@ roadmap:
     items:
       - "Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins."
       - "Explore an optional OpenAI Health integration, opt-in and separate from the offline core."
+      - "Body-model evaluation: compare SMPL-X, STAR and SUPR against Anny on fit accuracy and visual realism. These models are released under non-commercial research licences, so they would live in an optional module that is off by default and never bundled. Nothing is committed yet. It depends on how Anny performs."
 metrics: "A reproducible offline analysis pipeline, from synthetic exports through statistical summaries, with no cloud or GPU required."

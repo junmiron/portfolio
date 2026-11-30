@@ -174,13 +174,17 @@
   <p>PDF table extraction is inherently error-prone, and a silently wrong lab value would poison every downstream statistic. Extracted values therefore sit in a review queue until confirmed — the import is honest about its own uncertainty instead of pretending to OCR confidence.</p>
   <p class="decision-source"><a href="https://github.com/junmiron/vitalis/blob/main/docs/adr-log.md#adr-005-mandatory-lab-review-queue-static-reference-catalog" target="_blank" rel="noopener">ADR-005: Mandatory lab review queue</a></p>
 
+  <h3>Why Anny for the Digital Twin?</h3>
+  <p>A body model with interpretable controls (weight, muscle) lets the twin follow scale and BIA data directly, with no learned latent space to explain. Its Apache 2.0 licence fits the project&#39;s MIT licence, so everything can be redistributed. It is also differentiable, which leaves room to fit parameters to measurements later.</p>
+
+
 </section>
 
 
 
 <section class="block" id="terms">
   <h2>Terms</h2>
-  <ul><li><strong>DuckDB</strong> — A fast analytical database that is just a single file on your disk — no server to run, nothing leaves the machine.</li><li><strong>Theil–Sen slope</strong> — A robust way to measure a trend over time that resists a few extreme readings.</li><li><strong>Changepoint detection</strong> — A statistical search for the moments where a series genuinely shifts level, instead of eyeballing a wiggly line.</li><li><strong>False-discovery rate (q-value)</strong> — A correction that keeps findings honest when hundreds of correlations are tested at once — most random pairs correlate with something.</li><li><strong>FHIR Bundle</strong> — The standard JSON format health systems use to exchange records; Vitalis reads bundles you already have as local files.</li></ul>
+  <ul><li><strong>DuckDB</strong> — A fast analytical database that is just a single file on your disk — no server to run, nothing leaves the machine.</li><li><strong>Theil–Sen slope</strong> — A robust way to measure a trend over time that resists a few extreme readings.</li><li><strong>Changepoint detection</strong> — A statistical search for the moments where a series genuinely shifts level, instead of eyeballing a wiggly line.</li><li><strong>False-discovery rate (q-value)</strong> — A correction that keeps findings honest when hundreds of correlations are tested at once — most random pairs correlate with something.</li><li><strong>FHIR Bundle</strong> — The standard JSON format health systems use to exchange records; Vitalis reads bundles you already have as local files.</li><li><strong>Anny</strong> — An open-source parametric human body model from NAVER LABS Europe. Controls like weight and muscle mass reshape a 3D body.</li></ul>
 </section>
 
 
@@ -202,7 +206,7 @@
 
   <h3>What is the Digital Twin?</h3>
   <p class="section-summary"><strong>A 3D illustration driven by recorded body-composition data, not a medical image.</strong></p>
-  <p>An illustrative 3D body in the browser that takes the shape implied by your recorded body-composition data. Two realism presets ship: Study (a procedurally generated MIT-licensed mesh) and Studio (a MakeHuman-derived CC0 mesh), each with its own calibration table driving 14 morph targets, rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements; the twin&#39;s values are never sent to the LLM or included in exports.</p>
+  <p>An illustrative 3D body in the browser. Its shape comes from Anny, an open-source (Apache 2.0), differentiable body model from NAVER LABS Europe. Anny&#39;s semantic controls, such as weight and muscle mass, let the twin follow your recorded scale and bioimpedance (BIA) body-composition data. It replaces the MakeHuman-derived mesh used in earlier versions. Rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements, and the twin&#39;s values are never sent to the LLM or included in exports. Body model: Anny by NAVER LABS Europe (Apache 2.0).</p>
 
   <h3>How does the optional AI assistant stay honest?</h3>
   <p class="section-summary"><strong>A loopback-only model, two compliance gates, grounded numbers and a deterministic fallback.</strong></p>
@@ -241,14 +245,14 @@
 
 <section class="block" id="limitations">
   <h2>Limitations</h2>
-  <ul><li>Educational and exploratory by design: not a medical device; no diagnoses, risk assessments, predictions or treatment advice, and its outputs must not be relied on for any medical decision.</li><li>Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims.</li><li>Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it.</li><li>The local API is single-user and unauthenticated, intended for loopback use on your own machine.</li><li>Conversational Q&amp;A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead.</li><li>The Digital Twin&#39;s regional body splits and morph deltas are fixed visualisation heuristics, not body measurements.</li></ul>
+  <ul><li>Educational and exploratory by design: not a medical device; no diagnoses, risk assessments, predictions or treatment advice, and its outputs must not be relied on for any medical decision.</li><li>Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims.</li><li>Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it.</li><li>The local API is single-user and unauthenticated, intended for loopback use on your own machine.</li><li>Conversational Q&amp;A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead.</li><li>The Digital Twin maps scale and BIA values to Anny&#39;s shape controls using fixed visualisation heuristics. It is an illustration, not a body measurement.</li></ul>
 </section>
 
 
 
 <section class="block" id="next">
   <h2>Next steps</h2>
-  <div class="roadmap"><article class="roadmap-group"><h3>Now</h3><ul><li>Publish a recorded demo with synthetic data and tag the v2.0.0 release.</li><li>Evaluate local models, including MedGemma, against the compliance firewall.</li></ul></article><article class="roadmap-group"><h3>Next</h3><ul><li>Add more import sources, including additional scale vendors and Samsung Health.</li><li>Build a generic CSV mapper, exportable findings and a data-quality view.</li></ul></article><article class="roadmap-group"><h3>Later</h3><ul><li>Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins.</li><li>Explore an optional OpenAI Health integration, opt-in and separate from the offline core.</li></ul></article></div>
+  <div class="roadmap"><article class="roadmap-group"><h3>Now</h3><ul><li>Publish a recorded demo with synthetic data and tag the v2.0.0 release.</li><li>Evaluate local models, including MedGemma, against the compliance firewall.</li></ul></article><article class="roadmap-group"><h3>Next</h3><ul><li>Add more import sources, including additional scale vendors and Samsung Health.</li><li>Build a generic CSV mapper, exportable findings and a data-quality view.</li></ul></article><article class="roadmap-group"><h3>Later</h3><ul><li>Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins.</li><li>Explore an optional OpenAI Health integration, opt-in and separate from the offline core.</li><li>Body-model evaluation: compare SMPL-X, STAR and SUPR against Anny on fit accuracy and visual realism. These models are released under non-commercial research licences, so they would live in an optional module that is off by default and never bundled. Nothing is committed yet. It depends on how Anny performs.</li></ul></article></div>
 
 </section>
 
