@@ -4,7 +4,7 @@ tagline: "Your health exports, together in one private timeline — with offline
 intro: "Bring your Apple Health, Google, scale and lab exports together in one private timeline. Explore trends, change points and associations from the combined history. The app never uploads your data."
 context: "A self-built personal project, designed and built by me, to see whether personal data can be merged and analysed with the statistics a researcher would actually use — while every byte stays on the laptop. Educational and exploratory only: Vitalis is not a medical device and gives no medical advice."
 problem: "Personal health data sits in five vendor silos, each with its own export format, and consumer dashboards oversell casual correlations as insight. I wanted to find out whether one person's exports could be merged, quality-checked and analysed offline with honest statistics."
-stack: [Python 3.12/3.13, FastAPI, DuckDB, pandas, NumPy, SciPy, PyMuPDF, React 19, TypeScript, Vite, Tailwind CSS v4, Apache ECharts, three.js]
+stack: [Python 3.12/3.13, FastAPI, DuckDB, DuckDB-WASM, pandas, NumPy, SciPy, PyMuPDF, LiteRT-LM (optional), React 19, TypeScript, Vite, Tailwind CSS v4, Apache ECharts, three.js]
 status: technical preview
 links:
   github: https://github.com/junmiron/vitalis
@@ -13,11 +13,11 @@ links:
   demo: https://vitalis-demo-jun-9193.vercel.app/
   demo_recorded: /vitalis/demo/
 demo_cta: "Launch the interactive demo (synthetic data)"
-demo_intro: "The real app, read-only in your browser: a static build running the same offline analytics over a synthetic data pack, with staged Data Assistant answers. Import, reset and settings are disabled, nothing is uploaded, and no backend runs behind it. Prefer a guided tour? The recorded eight-step walkthrough below shows every screen with captions."
+demo_intro: "The real app, read-only in your browser: a static build running the same offline analytics over a synthetic data pack in DuckDB-WASM. The Data Assistant shows staged answers to the suggested questions and answers other questions live with deterministic SQL in the browser, behind the same compliance gates. Optionally, on a WebGPU-capable machine you can load your own MedGemma 2 .litertlm file and run the model fully in the browser; no weights or tokens ship with the demo. Import, reset and settings are disabled, nothing is uploaded, and no backend runs behind it. Prefer a guided tour? The recorded eight-step walkthrough below shows every screen with captions."
 stats:
-  - {value: "104", label: "tests, all in CI"}
+  - {value: "160", label: "tests, all in CI"}
   - {value: "84", label: "catalogued metrics"}
-  - {value: "5", label: "offline file importers"}
+  - {value: "6", label: "offline file importers"}
   - {value: "8", label: "product views"}
 assets:
   screenshots:
@@ -40,33 +40,33 @@ tldr:
   - label: "Why it's different"
     text: "The core has no cloud dependencies. Statistics are deterministic; the optional assistant is local-only and checks its numbers against retrieved data."
   - label: "Runs on"
-    text: "Python 3.12 or 3.13; no GPU or LLM required. Optional Q&A connects to LM Studio, Ollama or llama.cpp on loopback."
+    text: "Python 3.12 or 3.13; no GPU or LLM required. Optional Q&A connects to MedGemma 2 on LiteRT-LM, LM Studio, Ollama or llama.cpp on loopback."
   - label: "Stack"
     text: "Python, FastAPI, DuckDB, pandas/NumPy/SciPy; React, TypeScript, Vite, Tailwind CSS, ECharts and three.js."
   - label: "Status"
     text: "Technical preview; MIT licensed."
 sections:
   - title: "How does data get in — without the cloud?"
-    summary: "Local exports from five source families plus manual entry; no vendor API or OAuth."
-    body: "Five hardened offline importers plus manual entry: Apple Health export.zip/export.xml, Google Takeout and Health Connect ZIP/JSON/CSV, Renpho scale CSVs (English and Spanish), lab-report PDFs parsed with PyMuPDF, and local FHIR R4/R5 Bundle JSON. There are no online connectors by design: no OAuth tokens, no vendor APIs, no scraping. Duplicate and conflicting readings from different devices are resolved by a deterministic source-precedence rule (QUALIFY ROW_NUMBER()) inside the database, with out-of-range values parked in a bounded quarantine instead of being silently dropped."
+    summary: "Local exports from six source families plus manual entry; no vendor API or OAuth."
+    body: "Six hardened offline importers plus manual entry: Apple Health export.zip/export.xml, Google Takeout and Health Connect ZIP/JSON/CSV, Garmin Connect CSV/JSON user exports, Renpho scale CSVs (English and Spanish), lab-report PDFs parsed with PyMuPDF (lab names mapped to LOINC/UCUM codes, with an opt-in local MedGemma 2 vision pass for scanned reports), and local FHIR R4/R5 Bundle JSON. There are no online connectors by design: no OAuth tokens, no vendor APIs, no scraping. Duplicate and conflicting readings from different devices are resolved by a deterministic source-precedence rule (QUALIFY ROW_NUMBER()) inside the database, with out-of-range values parked in a bounded quarantine instead of being silently dropped."
   - title: "Where does everything live?"
     summary: "One portable embedded database, with a local audit trail."
-    body: "One embedded DuckDB file (var/vitalis.duckdb): time-series observations, the lab review queue, analysis snapshots and audit trail in a single vectorized, columnar store. Every write path appends to a SHA-256 hash-chained local audit log, so the record of what was imported and when can be verified after the fact. Everything also exports to Parquet/ZIP for portability."
+    body: "One embedded DuckDB file (var/vitalis.duckdb): time-series observations, the lab review queue, analysis snapshots and audit trail in a single vectorized, columnar store. Every write path appends to a SHA-256 hash-chained local audit log, so the record of what was imported and when can be verified after the fact. Everything also exports to Parquet/ZIP, and to a deterministic FHIR R4 Bundle for interoperability."
   - title: "What statistics run on your data?"
     summary: "Robust trends, shifts, outliers, associations and period comparisons."
     body: "All deterministic and reproducible, no black boxes. Trends: calendar-day Theil–Sen slopes with moving-block bootstrap 95% confidence intervals and Hamed–Rao autocorrelation-corrected Mann–Kendall tests. Changepoints: PELT and optimal partitioning on AR(1)-prewhitened series, classified step-vs-ramp by BIC, with Hedges' g effect sizes. Outliers: rolling median/MAD bands per metric plus Ledoit–Wolf shrinkage Mahalanobis distances for multivariate state drift. Associations: lagged Spearman and partial correlations with effective-sample-size correction and Benjamini–Hochberg q-values — strictly observational, never causal. Comparisons: Hodges–Lehmann shift, Mann–Whitney U, Cliff's delta, plus weekday and monthly seasonality profiles."
   - title: "What is the Digital Twin?"
     summary: "A 3D illustration driven by recorded body-composition data, not a medical image."
-    body: "An illustrative 3D body in the browser. Its shape comes from Anny, an open-source (Apache 2.0), differentiable body model from NAVER LABS Europe. Anny's semantic controls, such as weight and muscle mass, let the twin follow your recorded scale and bioimpedance (BIA) body-composition data. It replaces the MakeHuman-derived mesh used in earlier versions. Rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements, and the twin's values are never sent to the LLM or included in exports. Body model: Anny by NAVER LABS Europe (Apache 2.0)."
+    body: "An illustrative 3D body in the browser. Its shape comes from Anny, an open-source (Apache 2.0), differentiable body model from NAVER LABS Europe. Anny's semantic controls, such as weight and muscle mass, let the twin follow your recorded scale and bioimpedance (BIA) body-composition data. It replaces the MakeHuman-derived mesh used in earlier versions. Rendered with three.js. Regional fat and muscle splits are fixed visualisation heuristics, not measurements, and the twin's values are never sent to the LLM or included in exports. A second-generation engine is in progress: an optional local solver (the vitalis[twin] extra) fits Anny's parameters to your recorded measurements per date, and the browser receives one base mesh plus compact Int16 per-date vertex deltas, so scrubbing the timeline blends smoothly and can show a change heatmap. In a local benchmark that was 1.18 MB for a base mesh plus 9 dates against 4.26 MB for 9 separate meshes. Without the extra, and in the static demo, the app falls back to the precomputed morph twin. Body model: Anny by NAVER LABS Europe (Apache 2.0)."
   - title: "How does the optional AI assistant stay honest?"
     summary: "A loopback-only model, two compliance gates, grounded numbers and a deterministic fallback."
-    body: "The Data Assistant connects only to an OpenAI-compatible server you run on loopback (LM Studio, Ollama, llama.cpp). Each question passes Gate 1 — a deterministic pre-inference screen for six prohibited intent categories in English and Spanish (diagnosis, prediction, risk rating, medication, treatment, prescriptive plans) — and each answer passes Gate 2: every number in the prose must appear verbatim in the database results of the turn, causal and prescriptive phrasing is rejected, and links are restricted to a static allowlist of public-health domains. With no local model running, the app falls back to deterministic statistical summaries, and lab-PDF values wait in a mandatory human review queue before anything reads them."
+    body: "The Data Assistant connects only to an OpenAI-compatible server you run on loopback. The default is Google's MedGemma 2 (E4B) on LiteRT-LM; LM Studio, Ollama and llama.cpp also work. A tool-calling orchestrator answers through read-only queries and records each lookup in a verification ledger, and an opt-in Research Preview mode lists clearly labelled, non-causal hypotheses next to the observed data. Each question passes Gate 1 — a deterministic pre-inference screen for six prohibited intent categories in English and Spanish (diagnosis, prediction, risk rating, medication, treatment, prescriptive plans) — and each answer passes Gate 2: every number in the prose must appear verbatim in the database results of the turn, causal and prescriptive phrasing is rejected, and links are restricted to a static allowlist of public-health domains. With no local model running, the app falls back to deterministic statistical summaries, and lab-PDF values wait in a mandatory human review queue before anything reads them."
   - title: "How do you run it?"
     summary: "Three commands, zero GPU; synthetic data is optional and starts empty."
     body: "Three commands: uv sync --extra pdf --extra llm, npm ci && npm run build in apps/web, then python -m vitalis.api.main opens the app on http://127.0.0.1:8777. It starts empty; one button loads a freshly generated zero-PHI synthetic pack (Apple, Google, Renpho and six lab markers) so the whole stack can be evaluated in about a minute, GPU-free. A confirmed reset deletes all local data under an operation lock with idempotent retries."
   - title: "What does the test suite cover?"
-    summary: "104 tests plus lint, security, API-schema and frontend gates in CI."
-    body: "A 104-test offline pytest suite covering the analytics (trends, changepoints, outliers, associations), all importers, the FastAPI contract end to end, the body-model solver, units and database behaviour, lab timestamp handling, the LLM policy firewall, security and config checks, architecture guards that enforce module layering, and reproducible synthetic fixtures. CI runs the whole gate on every push: pytest, ruff lint and format, a security review script, API type generation and the web typecheck."
+    summary: "160 tests plus lint, security, API-schema and frontend gates in CI."
+    body: "A 160-test offline pytest suite covering the analytics (trends, changepoints, outliers, associations), all importers, the FastAPI contract end to end, the body-model solver, units and database behaviour, lab timestamp handling, the LLM policy firewall, security and config checks, architecture guards that enforce module layering, and reproducible synthetic fixtures. CI runs the whole gate on every push: pytest, ruff lint and format, a security review script, API type generation and the web typecheck."
 decisions:
   - title: "Why one embedded DuckDB file instead of a server database?"
     body: "Postgres would mean asking a single user to run a database server. One DuckDB file gives columnar, vectorized queries over imported time-series readings, lets duplicates from different sources resolve with an in-query precedence rule (QUALIFY ROW_NUMBER()), and keeps the whole archive portable: the file is the backup, and Parquet/ZIP export is one step."
@@ -91,7 +91,7 @@ limitations:
   - "Association analysis is observational: correlations are reported with false-discovery-rate control and are explicitly not causal claims."
   - "Lab PDF extraction is error-prone, so every extracted value sits in a human review queue until you confirm it."
   - "The local API is single-user and unauthenticated, intended for loopback use on your own machine."
-  - "Conversational Q&A needs your own OpenAI-compatible server on loopback; without one the app serves deterministic summaries instead."
+  - "Conversational Q&A needs your own OpenAI-compatible server on loopback (or, in the demo, your own model file and a WebGPU browser); without one the app serves deterministic summaries instead. MedGemma 2 is a general-purpose model used here only under the same non-medical gates, not as a clinical tool."
   - "The Digital Twin maps scale and BIA values to Anny's shape controls using fixed visualisation heuristics. It is an illustration, not a body measurement."
 glossary:
   - term: "DuckDB"
@@ -109,15 +109,15 @@ glossary:
 roadmap:
   - label: "Now"
     items:
-      - "Publish a recorded demo with synthetic data and tag the v2.0.0 release."
-      - "Evaluate local models, including MedGemma, against the compliance firewall."
+      - "Tag the v2.0.0 release."
+      - "Finish the second-generation Digital Twin engine (per-date fitting and vertex-delta timelines), with precomputed deltas in the static demo."
   - label: "Next"
     items:
       - "Add more import sources, including additional scale vendors and Samsung Health."
       - "Build a generic CSV mapper, exportable findings and a data-quality view."
   - label: "Later"
     items:
-      - "Explore a browser-only mode with DuckDB-WASM, a statistical validation suite and importer plugins."
+      - "A statistical validation suite and importer plugins."
       - "Explore an optional OpenAI Health integration, opt-in and separate from the offline core."
       - "Body-model evaluation: compare SMPL-X, STAR and SUPR against Anny on fit accuracy and visual realism. These models are released under non-commercial research licences, so they would live in an optional module that is off by default and never bundled. Nothing is committed yet. It depends on how Anny performs."
 metrics: "A reproducible offline analysis pipeline, from synthetic exports through statistical summaries, with no cloud or GPU required."
