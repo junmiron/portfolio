@@ -88,6 +88,8 @@
     if (sttDetail) sttDetail.classList.toggle("hidden", settings.sttMode !== "whisper");
     var ttsDetail = $("ttsDetail");
     if (ttsDetail) ttsDetail.classList.toggle("hidden", settings.ttsMode === "browser" || settings.ttsMode === "text");
+    var testVoice = $("testVoiceBtn");
+    if (testVoice) testVoice.classList.toggle("hidden", brain === "realtime" || settings.ttsMode === "text");
 
     var realtime = brain === "realtime";
     $("chatForm").classList.toggle("hidden", realtime);
@@ -285,8 +287,16 @@
       try {
         window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = settings.language === "es" ? "es-ES" : "en-US";
+        var lang = settings.language === "es" ? "es-ES" : "en-US";
+        utterance.lang = lang;
         utterance.rate = 1.0;
+        try {
+          var voices = window.speechSynthesis.getVoices() || [];
+          var prefix = lang.slice(0, 2);
+          for (var i = 0; i < voices.length; i++) {
+            if ((voices[i].lang || "").toLowerCase().indexOf(prefix) === 0) { utterance.voice = voices[i]; break; }
+          }
+        } catch (e) { /* use browser default voice */ }
         var finished = false;
         function done() { if (!finished) { finished = true; resolve(); } }
         utterance.onend = done;
@@ -967,6 +977,16 @@
       persistSettings();
       syncVisibility();
     });
+
+    var testVoiceBtn = $("testVoiceBtn");
+    if (testVoiceBtn) {
+      testVoiceBtn.addEventListener("click", function () {
+        var line = settings.language === "es"
+          ? "Hola, soy SARA del Banco Sur. Así se escucha el audio de la demo."
+          : "Hi, I'm SARA from Banco Sur. This is how the demo audio sounds.";
+        speak(line);
+      });
+    }
 
     $("startBtn").addEventListener("click", startCall);
     $("endBtn").addEventListener("click", endCall);

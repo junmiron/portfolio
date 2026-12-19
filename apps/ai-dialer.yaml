@@ -13,7 +13,7 @@ links:
   contact: https://www.linkedin.com/in/juanmanuelmiron/
 demo_cta: "Open the live SARA dialer demo"
 demo_recorded_cta: "take the scripted feature tour"
-demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all. No keys handy? The scripted tour walks through every feature with representative payloads."
+demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all. No keys handy? The scripted feature tour walks through every feature with representative payloads and spoken narration."
 assets:
   cover: ai-dialer-demo.png
   screenshots:

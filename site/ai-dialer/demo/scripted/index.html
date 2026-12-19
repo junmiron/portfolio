@@ -24,7 +24,7 @@
     <section class="hero">
       <h1>Scripted feature tour</h1>
       <p class="lead">A guided, zero-key walkthrough of every path in the demo: the offline SARA call, deterministic FSM gating of model branches and tool calls, English callback flow, Whisper STT, Kokoro TTS, OpenAI Realtime WebRTC and a real Twilio phone call.</p>
-      <div class="notice"><strong>Runs entirely in this page.</strong> The tour uses the same <code>dialer-core.js</code> FSM rules as the live demo and shows representative provider payloads. No network calls, keys, or costs are involved.</div>
+      <div class="notice"><strong>Runs entirely in this page.</strong> The tour uses the same <code>dialer-core.js</code> FSM rules as the live demo and shows representative provider payloads. No network calls, keys, or costs are involved. Press <strong>Play</strong> to start the tour with spoken narration (browser speech synthesis); toggle <strong>Sound</strong> off for silent reading.</div>
     </section>
 
     <div class="tour-layout">
@@ -33,6 +33,9 @@
           <button type="button" class="btn btn-primary btn-sm" id="playBtn">Pause</button>
           <button type="button" class="btn btn-ghost btn-sm" id="restartBtn">Restart</button>
           <button type="button" class="btn btn-ghost btn-sm" id="nextBtn">Next step</button>
+          <label class="sound-label">
+            <input type="checkbox" id="soundToggle" checked> Sound
+          </label>
           <label class="speed-label">Speed
             <select id="speed">
               <option value="0.5">0.5x</option>

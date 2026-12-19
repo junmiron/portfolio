@@ -530,9 +530,42 @@
 
   var steps = [];
   var index = 0;
-  var playing = true;
+  var playing = false;
   var speed = 1;
   var timer = null;
+  var soundEnabled = true;
+  var scheduleToken = 0;
+  var audioToken = 0;
+  var voicesCache = [];
+
+  function cleanSpeechText(text) {
+    return String(text || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  }
+
+  function annotateSpeech(allSteps) {
+    var prev = [];
+    var prevChapter = null;
+    allSteps.forEach(function (step) {
+      if (step.chapter !== prevChapter) {
+        prev = [];
+        prevChapter = step.chapter;
+      }
+      var t = step.transcript || [];
+      var common = 0;
+      while (common < prev.length && common < t.length && prev[common].role === t[common].role && prev[common].text === t[common].text) {
+        common++;
+      }
+      var events = [];
+      for (var i = common; i < t.length; i++) {
+        if ((t[i].role === "assistant" || t[i].role === "user") && t[i].text) {
+          var text = cleanSpeechText(t[i].text);
+          if (text) events.push({ index: i, role: t[i].role, text: text });
+        }
+      }
+      step.voiceEvents = events;
+      prev = t;
+    });
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -716,27 +749,145 @@
     else btn.textContent = "Play";
   }
 
+  function clearSpeakingBubbles() {
+    var active = document.querySelectorAll("#transcript .bubble.speaking");
+    active.forEach(function (el) { el.classList.remove("speaking"); });
+  }
+
+  function cancelSpeech() {
+    audioToken++;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    }
+    clearSpeakingBubbles();
+  }
+
+  function chooseVoice(langPrefix) {
+    if (!("speechSynthesis" in window)) return null;
+    if (!voicesCache.length) {
+      try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
+    }
+    for (var i = 0; i < voicesCache.length; i++) {
+      if ((voicesCache[i].lang || "").toLowerCase().indexOf(langPrefix) === 0) return voicesCache[i];
+    }
+    return null;
+  }
+
+  function speakCurrentStep(onDone) {
+    cancelSpeech();
+    var myToken = audioToken;
+    var step = steps[index];
+    var events = (step && step.voiceEvents) || [];
+    if (!soundEnabled || !events.length || !("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
+      if (onDone) onDone(false);
+      return;
+    }
+    if (!voicesCache.length) {
+      try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
+    }
+    var langCode = (step.state && step.state.language === "en") ? "en-US" : "es-ES";
+    var langPrefix = langCode.slice(0, 2);
+    var bubbles = document.querySelectorAll("#transcript .bubble");
+    var idx = 0;
+
+    function finish() {
+      if (myToken !== audioToken) return;
+      if (onDone) onDone(true);
+    }
+
+    function next() {
+      if (myToken !== audioToken) return;
+      if (idx >= events.length) {
+        finish();
+        return;
+      }
+      var ev = events[idx++];
+      var utterance = new SpeechSynthesisUtterance(ev.text);
+      utterance.lang = langCode;
+      var voice = chooseVoice(langPrefix);
+      if (voice) utterance.voice = voice;
+      utterance.rate = Math.min(1.7, Math.max(0.8, 0.95 * Math.sqrt(speed)));
+      utterance.pitch = ev.role === "assistant" ? 1.05 : 0.82;
+      var el = bubbles[ev.index] || null;
+      if (el) el.classList.add("speaking");
+      var finished = false;
+      var safety = null;
+      function doneOne() {
+        if (finished) return;
+        finished = true;
+        if (safety) clearTimeout(safety);
+        if (el) el.classList.remove("speaking");
+        if (myToken !== audioToken) return;
+        next();
+      }
+      utterance.onend = doneOne;
+      utterance.onerror = doneOne;
+      safety = setTimeout(doneOne, Math.max(3500, Math.min(25000, ev.text.length * 105 + 2500)));
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        doneOne();
+      }
+    }
+    next();
+  }
+
+  function clearSchedule() {
+    scheduleToken++;
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+
+  function advance() {
+    if (index < steps.length - 1) {
+      index += 1;
+      renderStep();
+      schedule();
+    }
+  }
+
   function schedule() {
     if (timer) { clearTimeout(timer); timer = null; }
-    if (!playing || index >= steps.length - 1) return;
-    var delay = steps[index].ms / speed;
-    timer = setTimeout(function () {
-      timer = null;
-      if (!playing) return;
-      if (index < steps.length - 1) {
-        index += 1;
-        renderStep();
-        schedule();
-      }
-    }, delay);
+    var token = ++scheduleToken;
+    if (!playing || index >= steps.length - 1) {
+      cancelSpeech();
+      return;
+    }
+    var step = steps[index];
+    var minDelay = Math.max(700, step.ms / speed);
+    var hasSpeech = soundEnabled && step.voiceEvents && step.voiceEvents.length > 0 && ("speechSynthesis" in window);
+    if (!hasSpeech) {
+      cancelSpeech();
+      timer = setTimeout(function () {
+        if (!playing || token !== scheduleToken) return;
+        timer = null;
+        advance();
+      }, minDelay);
+      return;
+    }
+    speakCurrentStep(function (didSpeak) {
+      if (token !== scheduleToken) return;
+      var delay = didSpeak ? Math.max(550, 700 / speed) : minDelay;
+      timer = setTimeout(function () {
+        if (!playing || token !== scheduleToken) return;
+        timer = null;
+        advance();
+      }, delay);
+    });
   }
 
   function setPlaying(next) {
-    playing = next;
-    if (playing && index >= steps.length - 1) {
+    if (!next) {
+      playing = false;
+      clearSchedule();
+      cancelSpeech();
+      updatePlayButton();
+      return;
+    }
+    if (index >= steps.length - 1) {
       index = 0;
       renderStep();
     }
+    playing = true;
     updatePlayButton();
     schedule();
   }
@@ -744,18 +895,24 @@
   function goTo(newIndex, shouldPlay) {
     if (newIndex < 0) newIndex = 0;
     if (newIndex > steps.length - 1) newIndex = steps.length - 1;
+    clearSchedule();
+    cancelSpeech();
     index = newIndex;
     playing = !!shouldPlay;
     renderStep();
-    schedule();
+    if (playing) schedule();
+    else if (soundEnabled) speakCurrentStep(function () { /* manual jump: speak once */ });
+    updatePlayButton();
   }
 
   function stepNext() {
-    if (timer) { clearTimeout(timer); timer = null; }
+    clearSchedule();
+    cancelSpeech();
     playing = false;
     if (index < steps.length - 1) index += 1;
     renderStep();
-    schedule();
+    updatePlayButton();
+    if (soundEnabled) speakCurrentStep(function () { /* single-shot on manual step */ });
   }
 
   function bindControls() {
@@ -766,12 +923,22 @@
       speed = parseFloat($("speed").value) || 1;
       if (playing) schedule();
     });
+    $("soundToggle").addEventListener("change", function () {
+      soundEnabled = $("soundToggle").checked;
+      if (!soundEnabled) cancelSpeech();
+      if (playing) schedule();
+      else if (soundEnabled) speakCurrentStep(function () { /* speak once when re-enabled */ });
+    });
   }
 
   async function init() {
     try {
       var params = new URLSearchParams(window.location.search);
-      if (params.get("autoplay") === "0") playing = false;
+      playing = params.get("autoplay") === "1";
+      if (params.get("sound") === "0") {
+        soundEnabled = false;
+        $("soundToggle").checked = false;
+      }
       if (params.get("speed")) {
         var sp = parseFloat(params.get("speed"));
         if (sp > 0) speed = sp;
@@ -780,19 +947,29 @@
         var startAt = parseInt(params.get("step"), 10);
         if (!Number.isNaN(startAt)) index = startAt;
       }
+      if ("speechSynthesis" in window) {
+        try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
+        window.speechSynthesis.onvoiceschanged = function () {
+          try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
+        };
+      }
       steps = await buildScript();
+      annotateSpeech(steps);
       if (index < 0) index = 0;
       if (index > steps.length - 1) index = steps.length - 1;
       $("speed").value = String(speed);
       bindControls();
       renderStep();
-      schedule();
+      if (playing) schedule();
       window.__scriptedDemo = {
         stepCount: steps.length,
         get index() { return index; },
+        get playing() { return playing; },
+        get soundEnabled() { return soundEnabled; },
         goTo: goTo,
         next: stepNext,
         setPlaying: setPlaying,
+        speakCurrentStep: speakCurrentStep,
         steps: steps,
       };
     } catch (err) {

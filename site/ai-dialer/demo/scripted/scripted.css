@@ -18,6 +18,8 @@
   gap: 8px;
   margin-bottom: 10px;
 }
+.sound-label { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px 0 4px; font-size: 12px; color: var(--muted); }
+.sound-label input { width: auto; margin: 0; accent-color: var(--accent); }
 .speed-label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted); }
 .speed-label select { width: auto; margin-top: 0; padding: 4px 8px; font-size: 12px; }
 .step-counter { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -78,6 +80,8 @@
   overflow-y: auto;
 }
 .chips span.branch-ok { color: #86efac; border-color: #24503a; background: #10251a; }
+.bubble.speaking { box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgba(79, 140, 255, .28); }
+.bubble.speaking .who { color: var(--accent); }
 
 .phone {
   margin: 10px 0 6px;
