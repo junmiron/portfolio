@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paseador de Perros — junmiron</title>
+<meta name="description" content="A cosy top-down dog-walking game with a no-reading Kids Mode and a zero-install browser build.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paseador de Perros — junmiron">
+<meta property="og:description" content="A cosy top-down dog-walking game with a no-reading Kids Mode and a zero-install browser build.">
+<meta property="og:image" content="https://portfolio-eight-plum-11.vercel.app/assets/paseador/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151c; --border: #232837;
+    --text: #e6e9f0; --muted: #9aa3b5; --accent: #4f8cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header.site { border-bottom: 1px solid var(--border); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { font-weight: 600; color: var(--text); letter-spacing: .2px; }
+  nav a { color: var(--muted); margin-left: 16px; }
+  main { padding: 48px 0 64px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+  .intro { font-size: 18.5px; line-height: 1.55; margin: 0 0 12px; }
+  .context { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+  section.block h3 { font-size: 15px; margin: 18px 0 4px; color: var(--text); }
+  section.block h3:first-of-type { margin-top: 0; }
+  .tldr { margin: 0; padding-left: 20px; }
+  .tldr li { margin: 0 0 8px; }
+  .tldr li:last-child { margin-bottom: 0; }
+  .tldr strong { color: var(--text); font-weight: 600; }
+  figure { margin: 14px 0; }
+  figure img { width: 100%; max-width: 720px; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  figcaption { color: var(--muted); font-size: 13.5px; font-style: italic; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+           font-weight: 600; letter-spacing: .4px; text-transform: uppercase; vertical-align: middle; margin-left: 10px; }
+  .badge.live { background: #12351f; color: #4ade80; border: 1px solid #1d5c34; }
+  .badge.beta, .badge.preview { background: #3a2e12; color: #fbbf24; border: 1px solid #6b5416; }
+  .badge.prototype { background: #1e2433; color: #9aa3b5; border: 1px solid var(--border); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-featured { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .featured-card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 24px; align-items: center; }
+  .card-shot { width: 100%; aspect-ratio: 2.3 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title-row .badge { margin-left: 0; flex: 0 0 auto; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .card-tags span { background: #1a2030; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 12px; color: var(--muted); }
+  .card-cta { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; }
+  .hero { margin-bottom: 40px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 48px); margin-bottom: 12px; }
+  .hero .lead { max-width: 760px; margin-bottom: 18px; }
+  .hero-links a { margin-right: 14px; font-weight: 600; }
+  .projects-heading { margin: 42px 0 8px; color: var(--text); font-size: 22px; text-transform: none; letter-spacing: 0; }
+  .footer-links { display: inline-flex; flex-wrap: wrap; gap: 14px; margin-left: 12px; }
+  .footer-links a { color: var(--muted); }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } main { padding: 32px 0 48px; } .hero h1 { font-size: 34px; } .featured-card { grid-template-columns: 1fr; gap: 16px; } .card-title-row { align-items: flex-start; flex-direction: column; } }
+  .card a.title { color: var(--text); display: block; margin-bottom: 6px; font-size: 18px; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  section.block { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-top: 20px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; }
+  section.block p { margin: 0; }
+  section.block p.sample-question { margin-top: 8px; margin-bottom: 10px; color: var(--muted); }
+  .chips span { display: inline-block; background: #1a2030; border: 1px solid var(--border); border-radius: 999px;
+                padding: 3px 12px; font-size: 13px; margin: 0 6px 6px 0; color: var(--text); }
+  .links a { display: inline-block; margin-right: 18px; font-weight: 500; }
+  .links a.demo-primary { border: 1px solid var(--accent); border-radius: 7px; padding: 7px 12px; background: #1a2030; font-weight: 700; margin-right: 12px; }
+  .demo-cta { margin: 0 0 12px; font-size: 15px; }
+  .demo-cta a { font-weight: 600; }
+  .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .game-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #000; margin: 14px 0 8px; }
+  .game-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .demo-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 14px; }
+  .demo-video { border: 1px solid var(--border); border-radius: 10px; background: #151a25; padding: 14px; }
+  .demo-video h3 { font-size: 15px; margin: 0 0 6px; color: var(--text); }
+  .demo-note { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .demo-video video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+  .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .shots figure { margin: 0; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .lb { position: fixed; inset: 0; background: rgba(5,7,10,.93); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 4vh 4vw; }
+  .lb:target { display: flex; }
+  .lb img { max-width: 92vw; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+  .lb p { color: var(--text); font-size: 14px; margin-top: 10px; }
+  .lb .lb-close { position: absolute; top: 12px; right: 20px; color: var(--text); font-size: 30px; line-height: 1; text-decoration: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 8px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .toc { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+  .toc a { color: var(--muted); margin-right: 14px; display: inline-block; }
+  .section-summary { margin-bottom: 4px; }
+  .decision-source { font-size: 13px; margin-top: -8px; }
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .roadmap-group { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 12px 16px; }
+  .roadmap-group h3 { margin-top: 0; }
+  video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .metric { font-size: 20px; font-weight: 600; color: var(--text); }
+  footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; padding: 24px 0 40px; }
+  .empty { color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">junmiron · AI apps</a>
+  <nav><a href="/#about">About</a></nav>
+</div></header>
+<main class="wrap">
+<p><a href="/">&larr; All apps</a></p>
+<h1>Paseador de Perros<span class="badge beta">beta</span></h1>
+<p class="lead">A cosy top-down dog-walking game with a no-reading Kids Mode and a zero-install browser build.</p>
+<p class="intro">Walk the neighbourhood dogs around a storybook village: pick jobs from a picture-card board, fetch each dog from its house, keep it happy, take it to its favourite spot and bring it home before the clock runs out. Earn pay and tips, buy better gear, and unlock harder walks.</p>
+<p class="context">A self-built project: a complete Godot 4 game designed, implemented, tested and shipped end to end by me — rules, UI, art and audio pipelines, automated play-testing, and a WebAssembly build embedded on this page. It started as a small game for my kids and grew into a full engineering exercise: gameplay first, then accessibility, then automation.</p>
+
+
+<div class="stats"><div class="stat"><span class="v">7</span><span class="l">headless test suites, all green</span></div><div class="stat"><span class="v">10/10</span><span class="l">autoplay runs, zero soft-locks</span></div><div class="stat"><span class="v">6.9 ms</span><span class="l">avg frame time in the perf harness (p95 6.9 ms)</span></div><div class="stat"><span class="v">4</span><span class="l">input methods: keyboard, mouse, gamepad, touch</span></div><div class="stat"><span class="v">31</span><span class="l">audio assets: SFX, music loops, voice lines</span></div></div>
+
+
+
+<section class="block">
+  <h2>Links</h2>
+  <div class="links"><a class="demo-primary" href="/paseador/demo/">Play the full-screen demo &nearr;</a><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">Contact &nearr;</a></div>
+</section>
+
+
+
+<nav class="toc" aria-label="On this page">
+  <a href="#demo">Demo</a><a href="#problem">Problem</a><a href="#decisions">Key decisions</a><a href="#terms">Terms</a><a href="#how">How it works</a><a href="#limitations">Limitations</a><a href="#next">Next steps</a>
+</nav>
+
+
+
+<section class="block" id="demo">
+  <h2>Demo</h2>
+  <p class="demo-cta"><a href="/paseador/demo/">Play the full-screen demo &nearr;</a></p>
+  <p class="demo-intro">This is the real game, compiled to WebAssembly and embedded below — no install, no account. It downloads about 46 MB the first time and is cached afterwards. Click inside the frame once so it receives keyboard focus (or open it full screen): WASD / arrows / left stick to move, E / Space / A to interact, F / X to give a treat, Esc / Start to pause. Interactables can also be clicked with the mouse; on a phone the touch pad appears automatically. On the title screen flip &#39;Modo niños&#39; for the picture-only Kids Mode. In-game text is in Spanish.</p>
+
+  <div class="game-frame">
+    <iframe src="/paseador/demo/" title="Paseador de Perros — playable browser demo" loading="lazy" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+  </div>
+  <p class="demo-note">Click inside the frame once so it receives keyboard focus. Saves stay in this browser; clearing site data resets progress.</p>
+
+
+  <div class="shots"><figure><a href="#shot-1-paseador" aria-label="Enlarge screenshot 1"><img src="/assets/paseador/screenshots/01-walk.png" alt="Paseador de Perros screenshot: Walking Biscuit through the park: hearts, floating satisfaction and the live walk / patience / pee meters for each dog."></a><figcaption>Walking Biscuit through the park: hearts, floating satisfaction and the live walk / patience / pee meters for each dog.</figcaption></figure><figure><a href="#shot-2-paseador" aria-label="Enlarge screenshot 2"><img src="/assets/paseador/screenshots/02-job-board.png" alt="Paseador de Perros screenshot: The morning job board as picture cards — dog portrait, pay, time limit, lock requirement — with wallet, reputation and weather in the header."></a><figcaption>The morning job board as picture cards — dog portrait, pay, time limit, lock requirement — with wallet, reputation and weather in the header.</figcaption></figure><figure><a href="#shot-3-paseador" aria-label="Enlarge screenshot 3"><img src="/assets/paseador/screenshots/03-kids-walk.png" alt="Paseador de Perros screenshot: Kids Mode while walking: no mission panel, a one-word phase prompt (&#39;¡A pasear!&#39;), icon-led bars and a dog row that needs no reading; a spoken voice line carries each beat."></a><figcaption>Kids Mode while walking: no mission panel, a one-word phase prompt (&#39;¡A pasear!&#39;), icon-led bars and a dog row that needs no reading; a spoken voice line carries each beat.</figcaption></figure><figure><a href="#shot-4-paseador" aria-label="Enlarge screenshot 4"><img src="/assets/paseador/screenshots/04-kids-job-board.png" alt="Paseador de Perros screenshot: Kids Mode job board: the recommended walk is pre-accepted and the only decision left is one big play button."></a><figcaption>Kids Mode job board: the recommended walk is pre-accepted and the only decision left is one big play button.</figcaption></figure><figure><a href="#shot-5-paseador" aria-label="Enlarge screenshot 5"><img src="/assets/paseador/screenshots/05-walk-park.png" alt="Paseador de Perros screenshot: Guided day 1: walking the neighbourhood with the mission tracker, bobbing guide arrow and a device-aware controls line."></a><figcaption>Guided day 1: walking the neighbourhood with the mission tracker, bobbing guide arrow and a device-aware controls line.</figcaption></figure><figure><a href="#shot-6-paseador" aria-label="Enlarge screenshot 6"><img src="/assets/paseador/screenshots/06-shop.png" alt="Paseador de Perros screenshot: Evening shop: treats, a longer leash (2 dogs), the park van and the 3-dog leash — locked items name the requirement they are waiting on."></a><figcaption>Evening shop: treats, a longer leash (2 dogs), the park van and the 3-dog leash — locked items name the requirement they are waiting on.</figcaption></figure><figure><a href="#shot-7-paseador" aria-label="Enlarge screenshot 7"><img src="/assets/paseador/screenshots/07-title.png" alt="Paseador de Perros screenshot: Title screen: Jugar / Continuar, Modo niños, Ajustes, and a controls footer that adapts to the connected device."></a><figcaption>Title screen: Jugar / Continuar, Modo niños, Ajustes, and a controls footer that adapts to the connected device.</figcaption></figure></div>
+  <div class="lb" id="shot-1-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/01-walk.png" alt=""><p>Walking Biscuit through the park: hearts, floating satisfaction and the live walk / patience / pee meters for each dog.</p></div><div class="lb" id="shot-2-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/02-job-board.png" alt=""><p>The morning job board as picture cards — dog portrait, pay, time limit, lock requirement — with wallet, reputation and weather in the header.</p></div><div class="lb" id="shot-3-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/03-kids-walk.png" alt=""><p>Kids Mode while walking: no mission panel, a one-word phase prompt (&#39;¡A pasear!&#39;), icon-led bars and a dog row that needs no reading; a spoken voice line carries each beat.</p></div><div class="lb" id="shot-4-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/04-kids-job-board.png" alt=""><p>Kids Mode job board: the recommended walk is pre-accepted and the only decision left is one big play button.</p></div><div class="lb" id="shot-5-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/05-walk-park.png" alt=""><p>Guided day 1: walking the neighbourhood with the mission tracker, bobbing guide arrow and a device-aware controls line.</p></div><div class="lb" id="shot-6-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/06-shop.png" alt=""><p>Evening shop: treats, a longer leash (2 dogs), the park van and the 3-dog leash — locked items name the requirement they are waiting on.</p></div><div class="lb" id="shot-7-paseador"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/paseador/screenshots/07-title.png" alt=""><p>Title screen: Jugar / Continuar, Modo niños, Ajustes, and a controls footer that adapts to the connected device.</p></div>
+</section>
+
+
+
+<section class="block" id="tldr">
+  <h2>TL;DR</h2>
+  <ul class="tldr"><li><strong>What:</strong> A cosy 2D top-down dog-walking game: pick jobs, walk dogs around the village, keep them calm and happy, and earn enough for better gear.</li><li><strong>You get:</strong> A full day loop — picture-card job board, walks with per-dog patience / mood / pee meters, rain and cover, street events, pay and tips, evening shop, upgrades and reputation — plus a no-reading Kids Mode.</li><li><strong>Why it&#39;s different:</strong> Pre-readers are a first-class mode, not an easy-difficulty slider: icons, one-word prompts and voiced lines replace the text. And the day loop is checked by automated play-tests (autoplay, input fuzzing, a local LLM play-tester) rather than only by hand.</li><li><strong>Runs on:</strong> The browser demo on this page (threadless WebAssembly export), Windows desktop, and phones via the touch overlay. No install, no account, no server.</li><li><strong>Stack:</strong> Godot 4.7 and GDScript on the GL Compatibility renderer; art and audio from checked-in Python generators (Pillow, NumPy) and TTS; headless test harnesses.</li><li><strong>Status:</strong> Beta: complete day loop, Kids Mode and four input methods shipped; in-game text and voice lines are in Spanish.</li></ul>
+</section>
+
+
+<section class="block" id="problem">
+  <h2>Problem</h2>
+  <p>Small browser games usually ask you to install nothing but read everything — and they rarely ship with tests. I wanted a short, genuinely playable game that a five-year-old who cannot read yet can play alone (Kids Mode), that also feels right for adults on a keyboard, a gamepad or a mouse, and whose day loop is verified by automated play-tests instead of manually clicking through it.</p>
+</section>
+
+
+<section class="block" id="decisions">
+  <h2>Key decisions</h2>
+
+  <h3>Why Godot 4 with the GL Compatibility renderer?</h3>
+  <p>Godot gives a small, script-friendly 2D engine with native Windows and WebAssembly export from one project, and the GL Compatibility renderer runs on modest laptops, phones and browsers without a modern GPU path. That keeps the game playable for the audience it is for — a family laptop or a tablet browser — rather than only on a gaming PC.</p>
+
+
+  <h3>Why picture cards instead of a text list on the job board?</h3>
+  <p>A card with a dog portrait, a coin icon and a clock line is scanned in one glance, while a list of pipe-separated text has to be read line by line. Building the board as icon-and-picture cards made the adult experience faster and made Kids Mode possible with the same component: the child only has to recognise the dog and press play.</p>
+
+
+  <h3>Why make Kids Mode a complete mode instead of an easy difficulty?</h3>
+  <p>A difficulty slider changes numbers; it does not help someone who cannot read the instructions, the meter labels or the mission text. Kids Mode changes the interface itself — one-tap job board, icon bars, a single-word prompt, voiced cues, no long toast sentences — and quietly turns on the relaxed rules so a small child cannot be punished by fines or deadlines.</p>
+
+
+  <h3>Why a threadless web export?</h3>
+  <p>Threaded web exports need cross-origin isolation headers (COOP/COEP) that many static hosts and iframes do not send, which produces a game that works locally and fails on a portfolio page. Exporting without threads costs a little performance and buys universal hosting: the demo runs from any static server and inside an iframe on this page.</p>
+
+
+  <h3>Why automated play-testing harnesses for a small game?</h3>
+  <p>The walk loop is a state machine with timers, events, phases and saves — the kind of code where a small edit silently soft-locks a day. Autoplay, input fuzzing, the perf harness and a local-LLM play-tester were added so every polish pass could be verified in seconds, including the review pass that rebuilt the menus, added Kids Mode and shipped the web build. The LLM play-tester runs against a local OpenAI-compatible endpoint and is optional.</p>
+
+
+  <h3>Why generate icons, sound effects and voice lines with scripts?</h3>
+  <p>Every generated asset can be rebuilt from a command, so the repository stays the source of truth and there is no licence ambiguity. The trade-off is that generated art will never look hand-painted; for a small project it produced a consistent look — cel-shaded icons that match the storybook font — and the open-licensed font files that complete it ship with their licences.</p>
+
+
+</section>
+
+
+
+<section class="block" id="terms">
+  <h2>Terms</h2>
+  <ul><li><strong>Godot 4</strong> — An open-source game engine with its own scene format and scripting language; it exports both desktop binaries and WebAssembly builds.</li><li><strong>GDScript</strong> — Godot&#39;s Python-like scripting language, used here for every rule, screen and test harness.</li><li><strong>WebAssembly (WASM)</strong> — A binary format browsers can run at near-native speed. The Godot web export compiles the engine to WASM, which is why the game can sit on this page without an install.</li><li><strong>GL Compatibility</strong> — Godot&#39;s simplified renderer for OpenGL ES 3 / WebGL 2, chosen so the game runs on ordinary laptops, phones and in browsers.</li><li><strong>Kids Mode</strong> — A picture-first mode for pre-readers: one-tap job board, icon bars, one-word prompts and voiced cues.</li><li><strong>Autoplay harness</strong> — A headless script that plays whole days with a simple policy and fails if the game ever gets stuck, so balance and flow changes are tested automatically.</li><li><strong>Soft-lock</strong> — A state where the game cannot continue — a walk that never ends, a button that does nothing. The harnesses are designed to fail loudly on these.</li><li><strong>LLM play-tester</strong> — An optional harness that lets a local language model pick actions from live game state, adding an unscripted player to the test suite.</li></ul>
+</section>
+
+
+
+<section class="block" id="how">
+  <h2>How it works</h2>
+
+  <h3>How does a walk play?</h3>
+  <p class="section-summary"><strong>A small loop with real decisions: route, pace, and where to spend your treats.</strong></p>
+  <p>Each morning opens a picture-card job board with 3 to 5 offers (one dog or a pair), each showing pay, expected duration and a deadline; you accept up to three and start the day. A walk has clear phases: fetch the dog at its house, build its satisfaction (walk bar) by exploring, visiting its ★ favourite spot and calming it when it pulls, calm or sprints, then find a pee spot once its pee meter is high enough (a favourite corner earns a bonus), and finally return it home. Each dog has its own patience, mood and pee meters; ignored dogs lose satisfaction, fights and startled sprints cost mood, and rain without cover drains patience. On delivery the walk pays base pay plus a tip that depends on how happy the dog ended up, and the day ends with a summary and an evening shop (treats, 2-dog leash, park van, 3-dog leash) gated by money and reputation.</p>
+
+  <h3>How does Kids Mode work for a child who cannot read?</h3>
+  <p class="section-summary"><strong>Fewer words, bigger pictures, and a voice for every beat.</strong></p>
+  <p>Kids Mode is a switch on the title screen and in Settings. It implies the relaxed ruleset (no fines, no late penalties), turns the job board into a one-tap flow (the recommended walk is pre-accepted and the only button is a big ▶), collapses the HUD to icon-led bars with a one-word phase prompt (&#39;¡A pasear!&#39;, &#39;¡Pis!&#39;, &#39;¡A casa!&#39;), hides the text-heavy mission panel, and suppresses long toast sentences. A set of short Spanish voice lines is timed to the loop — welcome, pick-up, pee time, return, great job, day complete, choose, super — and bigger type and larger touch targets are applied through a runtime theme duplicate.</p>
+
+  <h3>How is the game world data-driven?</h3>
+  <p class="section-summary"><strong>One balance file, one rules engine, one flow controller.</strong></p>
+  <p>Every number — pays, tips, timers, meter rates, upgrade costs, reputation gates, job templates, dog archetypes, event weights — lives in one balance JSON that owns the economy; no balance literal is hard-coded in scripts. A rules module runs the walk simulation (dogs, meters, events, weather, clock, payouts) as a deterministic state machine driven by a day seed, while a flow controller owns screen transitions, saves, audio and FX. Scenes expose node names as contracts, and a consistency gate fails if documentation, asset manifests and counts drift apart.</p>
+
+  <h3>How do you test a game without a human clicking through it?</h3>
+  <p class="section-summary"><strong>Headless harnesses that play the game, fuzz the input, time the frame and even bring their own player.</strong></p>
+  <p>Seven headless smoke suites cover the milestone rules, saves and settings, the asset manifests and a post-v1 regression list (geometry overlaps, fight recovery, cat encounters, animators, Kids Mode, input devices). An autoplay harness plays ten full days with a mixed policy and fails on any soft-lock; an input-fuzz playtest injects real input events through the title, job board and walks; a perf harness measures frame time and visual node counts per scenario; and an LLM play-tester lets a local Qwen model choose actions from live game state and fails if an episode cannot finish. Each harness runs in seconds from one command, so every change in this review pass was re-verified, not hoped for.</p>
+
+  <h3>How are the art, UI and audio made?</h3>
+  <p class="section-summary"><strong>Generated by versioned Python scripts, not hunted from asset packs.</strong></p>
+  <p>The sprite sheets and tiles were generated procedurally at build time by Pillow scripts; the UI icon set (17 cel-shaded icons: play, pause, paw, heart, drop, coin, clock, star, kid, gear, sun, rain, lock, check, speaker, van, leash) is drawn by another script; reward sound effects are synthesised with NumPy; the two music loops were arranged from 12-second sources into 48-second four-pass tracks with in-key bell and shaker layers matched to the source loudness; and the Kids Mode voice lines are TTS lines mastered through a committed script. Fonts are open-licensed (Fredoka and a 7 KB Noto Sans Math symbol subset) with their licences in the repository, and a manifest tracks every audio path so a smoke test can verify it exists on disk.</p>
+
+  <h3>How do you run it locally?</h3>
+  <p class="section-summary"><strong>Open the project in Godot 4.7, or serve the exported web build with any static server.</strong></p>
+  <p>The project is a plain Godot 4.7 project; opening project.godot and pressing F5 runs it, and the same repository carries export presets for Windows desktop and the Web. The web build in the demo was exported without thread support, so it runs from any static host with no special headers — which is also why it can sit inside an iframe on this page. Progress is saved to local storage in the browser and to a rotating save file with a backup copy on desktop.</p>
+
+</section>
+
+
+
+<section class="block">
+  <h2>Stack</h2>
+  <div class="chips"><span>Godot 4.7</span><span>GDScript</span><span>GL Compatibility</span><span>WebAssembly / HTML5 export</span><span>Python asset pipelines</span><span>Pillow</span><span>NumPy</span><span>SciPy</span><span>TTS voice lines</span><span>Headless GDScript test harnesses</span><span>Local LLM play-tester</span></div>
+</section>
+
+
+
+<section class="block" id="sample">
+  <h2>Sample output</h2>
+  <p>A real line from the project&#39;s headless perf harness (tools/perf_harness.gd) on a 180-frame primary-scenario run on the development PC — raw frame timings, not a marketing number.</p>
+  <p class="sample-question">perf_harness scenario=primary frames=180 low_end=false avg_ms=6.89 avg_fps=145.0 p95_ms=6.94 max_spike_ms=15.42 spikes_100ms=0 visual_nodes=65 — PERF HARNESS: PASS</p>
+
+
+</section>
+
+
+
+<section class="block" id="limitations">
+  <h2>Limitations</h2>
+  <ul><li>In-game text and voice lines are in Spanish; the portfolio page is in English.</li><li>The browser demo downloads about 46 MB on first load (Godot runtime + game data). After that the browser caches it, but the first visit on a slow connection takes a few seconds.</li><li>Progress in the browser demo is stored in this browser only; clearing site data resets it.</li><li>Single-player and offline only: no accounts, no online services, no multiplayer.</li><li>A small self-contained project, not a commercial title: one village with a park district, a guided opening and repeatable procedural days.</li><li>Tested on desktop Chrome/Edge and Windows 11; phone play uses the touch overlay and was smoke-tested rather than tuned on every device.</li><li>The source repository is currently private, so this page does not link to the code.</li></ul>
+</section>
+
+
+
+<section class="block" id="next">
+  <h2>Next steps</h2>
+  <div class="roadmap"><article class="roadmap-group"><h3>Now</h3><ul><li>Browser demo on this page, Kids Mode, and keyboard / mouse / gamepad / touch input.</li><li>Seven headless smoke suites plus autoplay, input-fuzz, perf and LLM play-testing harnesses.</li></ul></article><article class="roadmap-group"><h3>Next</h3><ul><li>A second neighbourhood and more dog breeds and job templates.</li><li>An in-game language switch (Spanish / English).</li><li>Controller button remapping alongside key remapping.</li></ul></article><article class="roadmap-group"><h3>Later</h3><ul><li>Daily challenge walks with shared seeds.</li><li>Accessibility options: colour-blind palettes and reduced motion.</li><li>Optional cloud save for the web build.</li></ul></article></div>
+
+</section>
+
+
+
+<section class="block">
+  <h2>Result</h2>
+  <p class="metric">A complete, tested Godot game with a no-reading Kids Mode, four input methods and a zero-install WebAssembly demo — designed, built, polished and verified as a single self-directed project.</p>
+</section>
+
+
+
+</main>
+<footer class="site"><div class="wrap">Built and maintained by junmiron. <span class="footer-links"><a href="https://www.linkedin.com/in/juanmanuelmiron/">LinkedIn</a><a href="https://github.com/junmiron">GitHub</a><a href="mailto:junmiron@gmail.com">Email</a></span></div></footer>
+</body>
+</html>

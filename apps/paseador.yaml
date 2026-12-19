@@ -1,0 +1,119 @@
+slug: paseador
+name: Paseador de Perros
+tagline: "A cosy top-down dog-walking game with a no-reading Kids Mode and a zero-install browser build."
+intro: "Walk the neighbourhood dogs around a storybook village: pick jobs from a picture-card board, fetch each dog from its house, keep it happy, take it to its favourite spot and bring it home before the clock runs out. Earn pay and tips, buy better gear, and unlock harder walks."
+context: "A self-built project: a complete Godot 4 game designed, implemented, tested and shipped end to end by me — rules, UI, art and audio pipelines, automated play-testing, and a WebAssembly build embedded on this page. It started as a small game for my kids and grew into a full engineering exercise: gameplay first, then accessibility, then automation."
+problem: "Small browser games usually ask you to install nothing but read everything — and they rarely ship with tests. I wanted a short, genuinely playable game that a five-year-old who cannot read yet can play alone (Kids Mode), that also feels right for adults on a keyboard, a gamepad or a mouse, and whose day loop is verified by automated play-tests instead of manually clicking through it."
+stack: [Godot 4.7, GDScript, GL Compatibility, WebAssembly / HTML5 export, Python asset pipelines, Pillow, NumPy, SciPy, TTS voice lines, Headless GDScript test harnesses, Local LLM play-tester]
+status: beta
+links:
+  demo: /paseador/demo/
+  contact: https://www.linkedin.com/in/juanmanuelmiron/
+demo_cta: "Play the full-screen demo"
+demo_intro: "This is the real game, compiled to WebAssembly and embedded below — no install, no account. It downloads about 46 MB the first time and is cached afterwards. Click inside the frame once so it receives keyboard focus (or open it full screen): WASD / arrows / left stick to move, E / Space / A to interact, F / X to give a treat, Esc / Start to pause. Interactables can also be clicked with the mouse; on a phone the touch pad appears automatically. On the title screen flip 'Modo niños' for the picture-only Kids Mode. In-game text is in Spanish."
+demo_embed: /paseador/demo/
+stats:
+  - {value: "7", label: "headless test suites, all green"}
+  - {value: "10/10", label: "autoplay runs, zero soft-locks"}
+  - {value: "6.9 ms", label: "avg frame time in the perf harness (p95 6.9 ms)"}
+  - {value: "4", label: "input methods: keyboard, mouse, gamepad, touch"}
+  - {value: "31", label: "audio assets: SFX, music loops, voice lines"}
+assets:
+  screenshots:
+    - {file: 01-walk.png, caption: "Walking Biscuit through the park: hearts, floating satisfaction and the live walk / patience / pee meters for each dog."}
+    - {file: 02-job-board.png, caption: "The morning job board as picture cards — dog portrait, pay, time limit, lock requirement — with wallet, reputation and weather in the header."}
+    - {file: 03-kids-walk.png, caption: "Kids Mode while walking: no mission panel, a one-word phase prompt ('¡A pasear!'), icon-led bars and a dog row that needs no reading; a spoken voice line carries each beat."}
+    - {file: 04-kids-job-board.png, caption: "Kids Mode job board: the recommended walk is pre-accepted and the only decision left is one big play button."}
+    - {file: 05-walk-park.png, caption: "Guided day 1: walking the neighbourhood with the mission tracker, bobbing guide arrow and a device-aware controls line."}
+    - {file: 06-shop.png, caption: "Evening shop: treats, a longer leash (2 dogs), the park van and the 3-dog leash — locked items name the requirement they are waiting on."}
+    - {file: 07-title.png, caption: "Title screen: Jugar / Continuar, Modo niños, Ajustes, and a controls footer that adapts to the connected device."}
+  cover: cover.jpg
+sample:
+  note: "A real line from the project's headless perf harness (tools/perf_harness.gd) on a 180-frame primary-scenario run on the development PC — raw frame timings, not a marketing number."
+  quote: "perf_harness scenario=primary frames=180 low_end=false avg_ms=6.89 avg_fps=145.0 p95_ms=6.94 max_spike_ms=15.42 spikes_100ms=0 visual_nodes=65 — PERF HARNESS: PASS"
+tldr:
+  - label: "What"
+    text: "A cosy 2D top-down dog-walking game: pick jobs, walk dogs around the village, keep them calm and happy, and earn enough for better gear."
+  - label: "You get"
+    text: "A full day loop — picture-card job board, walks with per-dog patience / mood / pee meters, rain and cover, street events, pay and tips, evening shop, upgrades and reputation — plus a no-reading Kids Mode."
+  - label: "Why it's different"
+    text: "Pre-readers are a first-class mode, not an easy-difficulty slider: icons, one-word prompts and voiced lines replace the text. And the day loop is checked by automated play-tests (autoplay, input fuzzing, a local LLM play-tester) rather than only by hand."
+  - label: "Runs on"
+    text: "The browser demo on this page (threadless WebAssembly export), Windows desktop, and phones via the touch overlay. No install, no account, no server."
+  - label: "Stack"
+    text: "Godot 4.7 and GDScript on the GL Compatibility renderer; art and audio from checked-in Python generators (Pillow, NumPy) and TTS; headless test harnesses."
+  - label: "Status"
+    text: "Beta: complete day loop, Kids Mode and four input methods shipped; in-game text and voice lines are in Spanish."
+sections:
+  - title: "How does a walk play?"
+    summary: "A small loop with real decisions: route, pace, and where to spend your treats."
+    body: "Each morning opens a picture-card job board with 3 to 5 offers (one dog or a pair), each showing pay, expected duration and a deadline; you accept up to three and start the day. A walk has clear phases: fetch the dog at its house, build its satisfaction (walk bar) by exploring, visiting its ★ favourite spot and calming it when it pulls, calm or sprints, then find a pee spot once its pee meter is high enough (a favourite corner earns a bonus), and finally return it home. Each dog has its own patience, mood and pee meters; ignored dogs lose satisfaction, fights and startled sprints cost mood, and rain without cover drains patience. On delivery the walk pays base pay plus a tip that depends on how happy the dog ended up, and the day ends with a summary and an evening shop (treats, 2-dog leash, park van, 3-dog leash) gated by money and reputation."
+  - title: "How does Kids Mode work for a child who cannot read?"
+    summary: "Fewer words, bigger pictures, and a voice for every beat."
+    body: "Kids Mode is a switch on the title screen and in Settings. It implies the relaxed ruleset (no fines, no late penalties), turns the job board into a one-tap flow (the recommended walk is pre-accepted and the only button is a big ▶), collapses the HUD to icon-led bars with a one-word phase prompt ('¡A pasear!', '¡Pis!', '¡A casa!'), hides the text-heavy mission panel, and suppresses long toast sentences. A set of short Spanish voice lines is timed to the loop — welcome, pick-up, pee time, return, great job, day complete, choose, super — and bigger type and larger touch targets are applied through a runtime theme duplicate."
+  - title: "How is the game world data-driven?"
+    summary: "One balance file, one rules engine, one flow controller."
+    body: "Every number — pays, tips, timers, meter rates, upgrade costs, reputation gates, job templates, dog archetypes, event weights — lives in one balance JSON that owns the economy; no balance literal is hard-coded in scripts. A rules module runs the walk simulation (dogs, meters, events, weather, clock, payouts) as a deterministic state machine driven by a day seed, while a flow controller owns screen transitions, saves, audio and FX. Scenes expose node names as contracts, and a consistency gate fails if documentation, asset manifests and counts drift apart."
+  - title: "How do you test a game without a human clicking through it?"
+    summary: "Headless harnesses that play the game, fuzz the input, time the frame and even bring their own player."
+    body: "Seven headless smoke suites cover the milestone rules, saves and settings, the asset manifests and a post-v1 regression list (geometry overlaps, fight recovery, cat encounters, animators, Kids Mode, input devices). An autoplay harness plays ten full days with a mixed policy and fails on any soft-lock; an input-fuzz playtest injects real input events through the title, job board and walks; a perf harness measures frame time and visual node counts per scenario; and an LLM play-tester lets a local Qwen model choose actions from live game state and fails if an episode cannot finish. Each harness runs in seconds from one command, so every change in this review pass was re-verified, not hoped for."
+  - title: "How are the art, UI and audio made?"
+    summary: "Generated by versioned Python scripts, not hunted from asset packs."
+    body: "The sprite sheets and tiles were generated procedurally at build time by Pillow scripts; the UI icon set (17 cel-shaded icons: play, pause, paw, heart, drop, coin, clock, star, kid, gear, sun, rain, lock, check, speaker, van, leash) is drawn by another script; reward sound effects are synthesised with NumPy; the two music loops were arranged from 12-second sources into 48-second four-pass tracks with in-key bell and shaker layers matched to the source loudness; and the Kids Mode voice lines are TTS lines mastered through a committed script. Fonts are open-licensed (Fredoka and a 7 KB Noto Sans Math symbol subset) with their licences in the repository, and a manifest tracks every audio path so a smoke test can verify it exists on disk."
+  - title: "How do you run it locally?"
+    summary: "Open the project in Godot 4.7, or serve the exported web build with any static server."
+    body: "The project is a plain Godot 4.7 project; opening project.godot and pressing F5 runs it, and the same repository carries export presets for Windows desktop and the Web. The web build in the demo was exported without thread support, so it runs from any static host with no special headers — which is also why it can sit inside an iframe on this page. Progress is saved to local storage in the browser and to a rotating save file with a backup copy on desktop."
+decisions:
+  - title: "Why Godot 4 with the GL Compatibility renderer?"
+    body: "Godot gives a small, script-friendly 2D engine with native Windows and WebAssembly export from one project, and the GL Compatibility renderer runs on modest laptops, phones and browsers without a modern GPU path. That keeps the game playable for the audience it is for — a family laptop or a tablet browser — rather than only on a gaming PC."
+  - title: "Why picture cards instead of a text list on the job board?"
+    body: "A card with a dog portrait, a coin icon and a clock line is scanned in one glance, while a list of pipe-separated text has to be read line by line. Building the board as icon-and-picture cards made the adult experience faster and made Kids Mode possible with the same component: the child only has to recognise the dog and press play."
+  - title: "Why make Kids Mode a complete mode instead of an easy difficulty?"
+    body: "A difficulty slider changes numbers; it does not help someone who cannot read the instructions, the meter labels or the mission text. Kids Mode changes the interface itself — one-tap job board, icon bars, a single-word prompt, voiced cues, no long toast sentences — and quietly turns on the relaxed rules so a small child cannot be punished by fines or deadlines."
+  - title: "Why a threadless web export?"
+    body: "Threaded web exports need cross-origin isolation headers (COOP/COEP) that many static hosts and iframes do not send, which produces a game that works locally and fails on a portfolio page. Exporting without threads costs a little performance and buys universal hosting: the demo runs from any static server and inside an iframe on this page."
+  - title: "Why automated play-testing harnesses for a small game?"
+    body: "The walk loop is a state machine with timers, events, phases and saves — the kind of code where a small edit silently soft-locks a day. Autoplay, input fuzzing, the perf harness and a local-LLM play-tester were added so every polish pass could be verified in seconds, including the review pass that rebuilt the menus, added Kids Mode and shipped the web build. The LLM play-tester runs against a local OpenAI-compatible endpoint and is optional."
+  - title: "Why generate icons, sound effects and voice lines with scripts?"
+    body: "Every generated asset can be rebuilt from a command, so the repository stays the source of truth and there is no licence ambiguity. The trade-off is that generated art will never look hand-painted; for a small project it produced a consistent look — cel-shaded icons that match the storybook font — and the open-licensed font files that complete it ship with their licences."
+roadmap:
+  - label: "Now"
+    items:
+      - "Browser demo on this page, Kids Mode, and keyboard / mouse / gamepad / touch input."
+      - "Seven headless smoke suites plus autoplay, input-fuzz, perf and LLM play-testing harnesses."
+  - label: "Next"
+    items:
+      - "A second neighbourhood and more dog breeds and job templates."
+      - "An in-game language switch (Spanish / English)."
+      - "Controller button remapping alongside key remapping."
+  - label: "Later"
+    items:
+      - "Daily challenge walks with shared seeds."
+      - "Accessibility options: colour-blind palettes and reduced motion."
+      - "Optional cloud save for the web build."
+limitations:
+  - "In-game text and voice lines are in Spanish; the portfolio page is in English."
+  - "The browser demo downloads about 46 MB on first load (Godot runtime + game data). After that the browser caches it, but the first visit on a slow connection takes a few seconds."
+  - "Progress in the browser demo is stored in this browser only; clearing site data resets it."
+  - "Single-player and offline only: no accounts, no online services, no multiplayer."
+  - "A small self-contained project, not a commercial title: one village with a park district, a guided opening and repeatable procedural days."
+  - "Tested on desktop Chrome/Edge and Windows 11; phone play uses the touch overlay and was smoke-tested rather than tuned on every device."
+  - "The source repository is currently private, so this page does not link to the code."
+glossary:
+  - term: "Godot 4"
+    def: "An open-source game engine with its own scene format and scripting language; it exports both desktop binaries and WebAssembly builds."
+  - term: "GDScript"
+    def: "Godot's Python-like scripting language, used here for every rule, screen and test harness."
+  - term: "WebAssembly (WASM)"
+    def: "A binary format browsers can run at near-native speed. The Godot web export compiles the engine to WASM, which is why the game can sit on this page without an install."
+  - term: "GL Compatibility"
+    def: "Godot's simplified renderer for OpenGL ES 3 / WebGL 2, chosen so the game runs on ordinary laptops, phones and in browsers."
+  - term: "Kids Mode"
+    def: "A picture-first mode for pre-readers: one-tap job board, icon bars, one-word prompts and voiced cues."
+  - term: "Autoplay harness"
+    def: "A headless script that plays whole days with a simple policy and fails if the game ever gets stuck, so balance and flow changes are tested automatically."
+  - term: "Soft-lock"
+    def: "A state where the game cannot continue — a walk that never ends, a button that does nothing. The harnesses are designed to fail loudly on these."
+  - term: "LLM play-tester"
+    def: "An optional harness that lets a local language model pick actions from live game state, adding an unscripted player to the test suite."
+metrics: "A complete, tested Godot game with a no-reading Kids Mode, four input methods and a zero-install WebAssembly demo — designed, built, polished and verified as a single self-directed project."

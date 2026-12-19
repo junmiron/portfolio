@@ -81,6 +81,8 @@
   .demo-cta { margin: 0 0 12px; font-size: 15px; }
   .demo-cta a { font-weight: 600; }
   .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .game-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #000; margin: 14px 0 8px; }
+  .game-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   .demo-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 14px; }
   .demo-video { border: 1px solid var(--border); border-radius: 10px; background: #151a25; padding: 14px; }
   .demo-video h3 { font-size: 15px; margin: 0 0 6px; color: var(--text); }
@@ -124,7 +126,7 @@
   <p class="hero-links"><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/junmiron" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:junmiron@gmail.com">Email</a></p>
 </section>
 <h2 class="projects-heading" id="projects">Selected projects</h2>
-<p class="lead">Small, sharp tools for real problems. Each page links to the code and a demo or sample output.</p>
+<p class="lead">Small, sharp tools for real problems. Each page links to a demo or sample output, and to the code where it is public.</p>
 
 <div class="grid">
 
@@ -138,6 +140,19 @@
       <p>An AI business analyst that interviews you about your project, then writes the functional spec for you.</p>
       <div class="card-tags" aria-label="BA-GPT technology stack"><span>Python</span><span>AutoGen (SelectorGroupChat)</span><span>FastAPI</span></div>
       <a class="card-cta" href="/ba-gpt/">View project <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-media">
+      <a href="/paseador/"><img class="card-shot" src="/assets/paseador/screenshots/01-walk.png" alt="Paseador de Perros application interface"></a>
+    </div>
+    <div class="card-content">
+
+      <div class="card-title-row"><a class="title" href="/paseador/">Paseador de Perros</a><span class="badge beta">beta</span></div>
+      <p>A cosy top-down dog-walking game with a no-reading Kids Mode and a zero-install browser build.</p>
+      <div class="card-tags" aria-label="Paseador de Perros technology stack"><span>Godot 4.7</span><span>GDScript</span><span>GL Compatibility</span></div>
+      <a class="card-cta" href="/paseador/">View project <span aria-hidden="true">&rarr;</span></a>
     </div>
   </article>
 

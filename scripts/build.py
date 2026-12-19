@@ -98,6 +98,7 @@ def load_manifests():
         data["_video"] = videos[0]["src"] if videos else (legacy_videos[0]["src"] if legacy_videos else None)
         data["_cover"] = f"/assets/{data['slug']}/{cover}" if cover and (base / cover).is_file() else None
         data.setdefault("demo_intro", None)
+        data.setdefault("demo_embed", None)
 
         # normalize optional fields for the templates
         data.setdefault("stack", [])
@@ -171,6 +172,7 @@ def copy_static():
     mapping = {
         "ba-gpt-demo": SITE_DIR / "ba-gpt" / "demo",
         "vitalis-demo": SITE_DIR / "vitalis" / "demo",
+        "paseador-demo": SITE_DIR / "paseador" / "demo",
     }
     for name, dst in mapping.items():
         src = static / name

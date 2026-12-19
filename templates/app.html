@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ app.name }} — junmiron{% endblock %}
 {% block description %}{{ app.tagline }}{% endblock %}
+{% block social_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ app.name }} — junmiron">
+<meta property="og:description" content="{{ app.tagline }}">
+{% if app._cover %}<meta property="og:image" content="https://portfolio-eight-plum-11.vercel.app{{ app._cover }}">{% endif %}
+<meta name="twitter:card" content="{% if app._cover %}summary_large_image{% else %}summary{% endif %}">
+{% endblock %}
 {% block content %}
 <p><a href="/">&larr; All apps</a></p>
 <h1>{{ app.name }}<span class="badge {{ app.status }}">{{ app.status }}</span></h1>
@@ -30,6 +37,12 @@
   <h2>Demo</h2>
   {% if app.links.demo %}<p class="demo-cta"><a href="{{ app.links.demo }}"{% if app.links.demo.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{% if app.demo_cta %}{{ app.demo_cta }}{% else %}Run the interactive interview replay{% endif %} &nearr;</a>{% if not app.demo_cta %} — a real session, paused, sped up, with the internal agent messages on or off.{% endif %}{% if app.links.demo_recorded %} <span class="demo-alt">Or <a href="{{ app.links.demo_recorded }}">watch the recorded walkthrough</a>.</span>{% endif %}</p>{% endif %}
   {% if app.demo_intro %}<p class="demo-intro">{{ app.demo_intro }}</p>{% endif %}
+  {% if app.demo_embed %}
+  <div class="game-frame">
+    <iframe src="{{ app.demo_embed }}" title="{{ app.name }} — playable browser demo" loading="lazy" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+  </div>
+  <p class="demo-note">Click inside the frame once so it receives keyboard focus. Saves stay in this browser; clearing site data resets progress.</p>
+  {% endif %}
   {% if app._videos %}
   <div class="demo-videos">
     {% for video in app._videos %}
