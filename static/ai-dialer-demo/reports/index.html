@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SARA AI Dialer — Reports &amp; Sentiment (Synthetic)</title>
+  <meta name="description" content="Synthetic campaign report and post-call sentiment analysis demo: costs, outcomes, sentiment trajectory, objections, compliance audit and CRM webhook payload.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="reports.css">
+  <script src="../analytics-core.js"></script>
+  <script src="reports.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="back-link">&larr; Portfolio</a>
+    <div class="brand">SARA AI Dialer <span class="demo-tag">synthetic reports</span></div>
+    <nav class="top-nav">
+      <a href="../">Live demo</a>
+      <a href="../scripted/">Scripted tour</a>
+      <a href="/ai-dialer/">Project page</a>
+    </nav>
+  </header>
+
+  <main class="wrap reports-wrap">
+    <section class="hero">
+      <h1>Reports &amp; sentiment analysis</h1>
+      <p class="lead">Synthetic campaign analytics computed in your browser with the same rules as <code>analytics/</code> in the repo: itemized call costs, campaign KPIs, outcome and sentiment distributions, per-call sentiment trajectory, objection tagging, compliance audit, CRM webhook payload and outbox delivery state.</p>
+      <div class="notice">
+        <strong>Synthetic data only.</strong> Below are 8 made-up calls with placeholder numbers (<code>+1555010xxxx</code>). No real calls, customers, credentials or network requests are involved. Costs use the same published rate constants as <code>analytics/cost_tracker.py</code>; sentiment and compliance use the same indicator and discount-count rules as <code>analytics/sentiment_analyzer.py</code>.
+      </div>
+    </section>
+
+    <section class="panel campaign-panel" aria-labelledby="campaign-title">
+      <div class="panel-head">
+        <h2 id="campaign-title">Campaign summary</h2>
+        <span class="pill pill-warn">synthetic dataset</span>
+      </div>
+      <div class="stat-grid" id="campaignStats"></div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">Outcome distribution</div>
+          <div class="donut-wrap">
+            <canvas id="outcomeDonut" width="170" height="170" aria-label="Outcome distribution chart"></canvas>
+            <div id="outcomeLegend" class="legend"></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Sentiment distribution</div>
+          <div id="sentimentBars" class="bar-list"></div>
+          <p class="hint">Overall sentiment per call from the post-call analyzer.</p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Cost breakdown (all calls)</div>
+          <div id="costBars" class="bar-list"></div>
+          <p class="hint">STT per minute, LLM prompt/completion per 1M tokens, TTS per 1K characters, telephony per minute.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel log-panel" aria-labelledby="log-title">
+      <div class="panel-head">
+        <h2 id="log-title">Call log</h2>
+        <span id="callCount" class="muted small"></span>
+      </div>
+      <div class="filters">
+        <label>Outcome
+          <select id="filterOutcome"><option value="">All outcomes</option></select>
+        </label>
+        <label>Language
+          <select id="filterLanguage">
+            <option value="">All languages</option>
+            <option value="es">Español (es)</option>
+            <option value="en">English (en)</option>
+          </select>
+        </label>
+        <label>Sentiment
+          <select id="filterSentiment">
+            <option value="">All sentiments</option>
+            <option value="positive">positive</option>
+            <option value="neutral">neutral</option>
+            <option value="negative">negative</option>
+          </select>
+        </label>
+        <label>Compliance
+          <select id="filterCompliance">
+            <option value="">All</option>
+            <option value="pass">Passed</option>
+            <option value="fail">Flagged</option>
+          </select>
+        </label>
+        <label>Search
+          <input id="filterSearch" type="search" placeholder="call id or phone" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Call ID</th>
+              <th>Phone</th>
+              <th>Lang</th>
+              <th>Outcome</th>
+              <th>Duration</th>
+              <th>Spend</th>
+              <th>Sentiment</th>
+              <th>Compliance</th>
+              <th>Webhook</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="callTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="detail-grid">
+      <section class="panel detail-panel" aria-labelledby="detail-title">
+        <div class="panel-head">
+          <h2 id="detail-title">Call report</h2>
+          <span id="detailId" class="mono muted"></span>
+        </div>
+        <div id="detailContent"></div>
+      </section>
+      <aside class="panel webhook-panel" aria-labelledby="webhook-title">
+        <div class="panel-head">
+          <h2 id="webhook-title">CRM webhook &amp; outbox</h2>
+          <span id="outboxBadge" class="pill pill-idle">—</span>
+        </div>
+        <div id="outboxInfo" class="outbox-info"></div>
+        <div class="payload-head">
+          <span>POST CRM_WEBHOOK_URL</span>
+          <span class="mono" id="signatureLine">X-SARA-Signature: computing...</span>
+        </div>
+        <pre id="webhookPayload"></pre>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p>Reports and sentiment are computed locally from synthetic records. <a href="../">Try the live demo</a>, <a href="../scripted/">take the scripted feature tour</a> or <a href="/">back to the portfolio</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

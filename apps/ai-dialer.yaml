@@ -13,14 +13,16 @@ links:
   contact: https://www.linkedin.com/in/juanmanuelmiron/
 demo_cta: "Open the live SARA dialer demo"
 demo_recorded_cta: "take the scripted feature tour"
-demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all. No keys handy? The scripted feature tour walks through every feature with representative payloads and spoken narration."
+demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all. No keys handy? The scripted feature tour walks through every feature with representative payloads and spoken narration, and the Reports page demonstrates synthetic campaign analytics, sentiment trajectory, objections, compliance audit and CRM webhooks."
 assets:
   cover: ai-dialer-demo.png
   screenshots:
     - file: ai-dialer-demo.png
       caption: "The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test."
     - file: scripted-tour.png
-      caption: "The scripted feature tour: guided walkthrough of offline calls, LLM gating, Whisper, Kokoro, OpenAI Realtime and Twilio."
+      caption: "The scripted feature tour: guided walkthrough of offline calls, LLM gating, Whisper, Kokoro, OpenAI Realtime, Twilio, reports and sentiment analysis."
+    - file: reports.png
+      caption: "Synthetic campaign reports: KPIs, outcome and sentiment distributions, call log filters, sentiment trajectory, objections, compliance audit and CRM webhook payload."
 tldr:
   - label: "What"
     text: "A bilingual outbound home-insurance voice agent whose branch transitions are gated by a deterministic finite state machine."
@@ -47,6 +49,9 @@ sections:
   - title: "How does the Twilio phone call work?"
     summary: "Real outbound calls over turn-based Twilio voice, with the visitor's own Twilio account."
     body: "The visitor enters a Twilio Account SID, Auth Token and phone numbers in the browser. A Vercel function starts the outbound call through Twilio's REST API and points Twilio to a webhook whose encrypted session token carries the FSM state and chosen LLM configuration; each answer runs the same FSM turn and returns TwiML with the reply and the next <Gather>. Twilio provides speech recognition and voice (<Gather>/<Say>), and the LLM comes from the visitor's configuration. The token is authenticated with AES-256-GCM using the DIALER_DEMO_SECRET environment variable."
+  - title: "What reports and analytics do you get?"
+    summary: "Post-call sentiment, itemized costs, compliance audit and durable CRM webhooks."
+    body: "Every completed call is normalized through one finalization path: duration floor and canonical outcome, itemized cost accounting (STT per minute, LLM prompt/completion tokens, TTS characters, telephony minutes), sentiment trajectory across the first, middle and last customer turns, objection tags, a compliance audit that flags repeated discount offers, and an executive summary. The call log, campaign totals and CRM webhook event are persisted atomically with a durable outbox; the demo's Reports page computes the same report shape in the browser from a clearly labelled synthetic dataset."
   - title: "What runs in the repo versus this hosted demo?"
     summary: "The repo is the Python runtime and local GPU stack; Vercel hosts the browser demo and thin relays."
     body: "The repository runs a zero-dependency Python HTTP server, dashboard, local model adapters, FSM compiler, RAG retriever, analytics and a local GPU compose stack. Vercel serves static files and short serverless functions, so it cannot host the long-lived Python server, Twilio Media Streams WebSocket bridge or GPU models. The hosted demo mirrors the SARA FSM rules in JavaScript and adds serverless relays for CORS-restricted providers and Twilio."
