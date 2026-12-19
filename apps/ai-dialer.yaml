@@ -1,0 +1,55 @@
+slug: ai-dialer
+name: SARA AI Dialer
+tagline: "An outbound voice agent whose sales rules are enforced in code, not prompt text."
+intro: "SARA is a bilingual outbound insurance voice agent built around a deterministic FSM. The LLM proposes a branch; the state machine validates it against the allowed set before any state changes, so the discount cannot be skipped or offered twice and the human-transfer branch cannot fire early."
+context: "A personal project exploring how to keep an LLM-driven phone agent compliant under pressure. The repository ships the local Python runtime, FSM compiler, RAG retrieval and offline test suite; this page hosts a self-contained browser demo that runs with your own keys or fully offline."
+problem: "Voice agents drift when conversation state lives only in a prompt: models skip gates, offer discounts early or announce transfers nobody approved. Testing the fix is just as hard when a demo needs a GPU stack, carrier credentials and paid provider keys."
+stack: [Python, JavaScript, WebRTC, Twilio Voice, OpenAI Realtime, Whisper, Kokoro, OpenSpec]
+status: technical preview
+links:
+  github: https://github.com/junmiron/ai-dialer
+  demo: /ai-dialer/demo/
+  contact: https://www.linkedin.com/in/juanmanuelmiron/
+demo_cta: "Open the live SARA dialer demo"
+demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all."
+assets:
+  cover: ai-dialer-demo.png
+  screenshots:
+    - file: ai-dialer-demo.png
+      caption: "The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test."
+tldr:
+  - label: "What"
+    text: "A bilingual outbound home-insurance voice agent whose branch transitions are gated by a deterministic finite state machine."
+  - label: "Why it's different"
+    text: "The LLM never owns state. A branch outside the allowed set becomes a clarification turn with no state mutation, and tool calls pass through the same gate."
+  - label: "You get"
+    text: "A local Python server and dashboard, a natural-language to FSM compiler, an in-memory product RAG, post-call analytics with a durable webhook outbox, and an offline test suite."
+  - label: "Try it"
+    text: "The live demo runs the SARA FSM in your browser with browser speech, an OpenAI-compatible LLM, Whisper, Kokoro, OpenAI Realtime or a real Twilio phone call using your own keys."
+  - label: "Stack"
+    text: "Python stdlib server, JavaScript/WebRTC demo, Twilio Programmable Voice, OpenAI Realtime, Whisper, Kokoro, SQLite, OpenSpec."
+  - label: "Status"
+    text: "Technical preview: local runtime and offline tests are complete; live carrier and cloud paths are exercised through the demo with visitor-supplied credentials."
+sections:
+  - title: "How does the FSM gate the model?"
+    summary: "State transition authority stays in code."
+    body: "Each turn the model returns a branch, spoken text, an action and an FSM event. SARA's validator computes the allowed branches from the current state and the DESCUENTO_OFRECIDO flag, maps the model output to one controlling branch and rejects anything outside that set by turning the turn into a clarification with no state change. Scripted branches such as the intro, discount offer and goodbye use fixed canonical text."
+  - title: "Why is the discount invariant enforced in two places?"
+    summary: "Branch 5 before the discount and branch 2 after it are both invalid."
+    body: "The validator rejects branch 5 (reject discount) while no discount has been offered, rejects branch 2 once the discount is active and rejects branch 5 from the greeting state. The same assertions guard tool-calling providers: an offer_discount tool call after the discount was already offered raises an invariant error and leaves state unchanged."
+  - title: "What providers can I plug in?"
+    summary: "Bring your own model hosts and keys, or use the offline persona."
+    body: "The browser demo supports an offline deterministic persona, any OpenAI-compatible /chat/completions endpoint (including Groq and the Hugging Face router), Whisper or OpenAI-compatible transcription endpoints, Kokoro or OpenAI-compatible speech endpoints, and OpenAI Realtime speech-to-speech over WebRTC. Browser speech recognition and speech synthesis work as zero-key fallbacks. Keys stay in the browser and are sent per request only to the chosen provider or the Vercel relay."
+  - title: "How does the Twilio phone call work?"
+    summary: "Real outbound calls over turn-based Twilio voice, with the visitor's own Twilio account."
+    body: "The visitor enters a Twilio Account SID, Auth Token and phone numbers in the browser. A Vercel function starts the outbound call through Twilio's REST API and points Twilio to a webhook whose encrypted session token carries the FSM state and chosen LLM configuration; each answer runs the same FSM turn and returns TwiML with the reply and the next <Gather>. Twilio provides speech recognition and voice (<Gather>/<Say>), and the LLM comes from the visitor's configuration. The token is authenticated with AES-256-GCM using the DIALER_DEMO_SECRET environment variable."
+  - title: "What runs in the repo versus this hosted demo?"
+    summary: "The repo is the Python runtime and local GPU stack; Vercel hosts the browser demo and thin relays."
+    body: "The repository runs a zero-dependency Python HTTP server, dashboard, local model adapters, FSM compiler, RAG retriever, analytics and a local GPU compose stack. Vercel serves static files and short serverless functions, so it cannot host the long-lived Python server, Twilio Media Streams WebSocket bridge or GPU models. The hosted demo mirrors the SARA FSM rules in JavaScript and adds serverless relays for CORS-restricted providers and Twilio."
+limitations:
+  - "The hosted demo runs the SARA insurance scenario only; arbitrary compiled FSM schemas are not loaded in the browser yet."
+  - "Vercel cannot host Twilio Media Streams (WebSocket audio); live phone calls use Twilio <Gather>/<Say> voice with the configured LLM, while Whisper, Kokoro and OpenAI Realtime run in the browser demo."
+  - "Vercel relay mode can reach only public HTTP(S) endpoints; localhost model servers work only in browser-direct mode with CORS enabled."
+  - "Real Twilio calls require DIALER_DEMO_SECRET in the Vercel project environment variables and are billed by Twilio and your model provider."
+  - "Keys entered in the demo stay in the browser, but in relay mode each request carrying a key transits the Vercel function."
+launched: 2026-12-19

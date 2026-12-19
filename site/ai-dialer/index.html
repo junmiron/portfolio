@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA AI Dialer — junmiron</title>
+<meta name="description" content="An outbound voice agent whose sales rules are enforced in code, not prompt text.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="SARA AI Dialer — junmiron">
+<meta property="og:description" content="An outbound voice agent whose sales rules are enforced in code, not prompt text.">
+<meta property="og:image" content="https://portfolio-eight-plum-11.vercel.app/assets/ai-dialer/ai-dialer-demo.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151c; --border: #232837;
+    --text: #e6e9f0; --muted: #9aa3b5; --accent: #4f8cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header.site { border-bottom: 1px solid var(--border); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { font-weight: 600; color: var(--text); letter-spacing: .2px; }
+  nav a { color: var(--muted); margin-left: 16px; }
+  main { padding: 48px 0 64px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+  .intro { font-size: 18.5px; line-height: 1.55; margin: 0 0 12px; }
+  .context { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+  section.block h3 { font-size: 15px; margin: 18px 0 4px; color: var(--text); }
+  section.block h3:first-of-type { margin-top: 0; }
+  .tldr { margin: 0; padding-left: 20px; }
+  .tldr li { margin: 0 0 8px; }
+  .tldr li:last-child { margin-bottom: 0; }
+  .tldr strong { color: var(--text); font-weight: 600; }
+  figure { margin: 14px 0; }
+  figure img { width: 100%; max-width: 720px; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  figcaption { color: var(--muted); font-size: 13.5px; font-style: italic; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+           font-weight: 600; letter-spacing: .4px; text-transform: uppercase; vertical-align: middle; margin-left: 10px; }
+  .badge.live { background: #12351f; color: #4ade80; border: 1px solid #1d5c34; }
+  .badge.beta, .badge.preview { background: #3a2e12; color: #fbbf24; border: 1px solid #6b5416; }
+  .badge.prototype { background: #1e2433; color: #9aa3b5; border: 1px solid var(--border); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-featured { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .featured-card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 24px; align-items: center; }
+  .card-shot { width: 100%; aspect-ratio: 2.3 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title-row .badge { margin-left: 0; flex: 0 0 auto; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .card-tags span { background: #1a2030; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 12px; color: var(--muted); }
+  .card-cta { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; }
+  .hero { margin-bottom: 40px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 48px); margin-bottom: 12px; }
+  .hero .lead { max-width: 760px; margin-bottom: 18px; }
+  .hero-links a { margin-right: 14px; font-weight: 600; }
+  .projects-heading { margin: 42px 0 8px; color: var(--text); font-size: 22px; text-transform: none; letter-spacing: 0; }
+  .footer-links { display: inline-flex; flex-wrap: wrap; gap: 14px; margin-left: 12px; }
+  .footer-links a { color: var(--muted); }
+  @media (max-width: 640px) { .wrap { padding: 0 16px; } main { padding: 32px 0 48px; } .hero h1 { font-size: 34px; } .featured-card { grid-template-columns: 1fr; gap: 16px; } .card-title-row { align-items: flex-start; flex-direction: column; } }
+  .card a.title { color: var(--text); display: block; margin-bottom: 6px; font-size: 18px; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  section.block { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-top: 20px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; }
+  section.block p { margin: 0; }
+  section.block p.sample-question { margin-top: 8px; margin-bottom: 10px; color: var(--muted); }
+  .chips span { display: inline-block; background: #1a2030; border: 1px solid var(--border); border-radius: 999px;
+                padding: 3px 12px; font-size: 13px; margin: 0 6px 6px 0; color: var(--text); }
+  .links a { display: inline-block; margin-right: 18px; font-weight: 500; }
+  .links a.demo-primary { border: 1px solid var(--accent); border-radius: 7px; padding: 7px 12px; background: #1a2030; font-weight: 700; margin-right: 12px; }
+  .demo-cta { margin: 0 0 12px; font-size: 15px; }
+  .demo-cta a { font-weight: 600; }
+  .demo-intro { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .game-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #000; margin: 14px 0 8px; }
+  .game-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .demo-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 14px; }
+  .demo-video { border: 1px solid var(--border); border-radius: 10px; background: #151a25; padding: 14px; }
+  .demo-video h3 { font-size: 15px; margin: 0 0 6px; color: var(--text); }
+  .demo-note { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .demo-video video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+  .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .shots figure { margin: 0; }
+  .shots figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .lb { position: fixed; inset: 0; background: rgba(5,7,10,.93); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 4vh 4vw; }
+  .lb:target { display: flex; }
+  .lb img { max-width: 92vw; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+  .lb p { color: var(--text); font-size: 14px; margin-top: 10px; }
+  .lb .lb-close { position: absolute; top: 12px; right: 20px; color: var(--text); font-size: 30px; line-height: 1; text-decoration: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 8px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .toc { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 10px 14px; margin: 16px 0; font-size: 14px; }
+  .toc a { color: var(--muted); margin-right: 14px; display: inline-block; }
+  .section-summary { margin-bottom: 4px; }
+  .decision-source { font-size: 13px; margin-top: -8px; }
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .roadmap-group { border: 1px solid var(--border); background: #12151c; border-radius: 8px; padding: 12px 16px; }
+  .roadmap-group h3 { margin-top: 0; }
+  video { width: 100%; max-width: 540px; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .metric { font-size: 20px; font-weight: 600; color: var(--text); }
+  footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; padding: 24px 0 40px; }
+  .empty { color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">junmiron · AI apps</a>
+  <nav><a href="/#about">About</a></nav>
+</div></header>
+<main class="wrap">
+<p><a href="/">&larr; All apps</a></p>
+<h1>SARA AI Dialer<span class="badge technical preview">technical preview</span></h1>
+<p class="lead">An outbound voice agent whose sales rules are enforced in code, not prompt text.</p>
+<p class="intro">SARA is a bilingual outbound insurance voice agent built around a deterministic FSM. The LLM proposes a branch; the state machine validates it against the allowed set before any state changes, so the discount cannot be skipped or offered twice and the human-transfer branch cannot fire early.</p>
+<p class="context">A personal project exploring how to keep an LLM-driven phone agent compliant under pressure. The repository ships the local Python runtime, FSM compiler, RAG retrieval and offline test suite; this page hosts a self-contained browser demo that runs with your own keys or fully offline.</p>
+
+
+
+
+<section class="block">
+  <h2>Links</h2>
+  <div class="links"><a class="demo-primary" href="/ai-dialer/demo/">Open the live SARA dialer demo &nearr;</a><a href="https://github.com/junmiron/ai-dialer" target="_blank" rel="noopener">GitHub &nearr;</a><a href="https://www.linkedin.com/in/juanmanuelmiron/" target="_blank" rel="noopener">Contact &nearr;</a></div>
+</section>
+
+
+
+<nav class="toc" aria-label="On this page">
+  <a href="#demo">Demo</a><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#limitations">Limitations</a>
+</nav>
+
+
+
+<section class="block" id="demo">
+  <h2>Demo</h2>
+  <p class="demo-cta"><a href="/ai-dialer/demo/">Open the live SARA dialer demo &nearr;</a></p>
+  <p class="demo-intro">Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all.</p>
+
+
+  <div class="shots"><figure><a href="#shot-1-ai-dialer" aria-label="Enlarge screenshot 1"><img src="/assets/ai-dialer/screenshots/ai-dialer-demo.png" alt="SARA AI Dialer screenshot: The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test."></a><figcaption>The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test.</figcaption></figure></div>
+  <div class="lb" id="shot-1-ai-dialer"><a class="lb-close" href="#demo" aria-label="Close">&times;</a><img src="/assets/ai-dialer/screenshots/ai-dialer-demo.png" alt=""><p>The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test.</p></div>
+</section>
+
+
+
+<section class="block" id="tldr">
+  <h2>TL;DR</h2>
+  <ul class="tldr"><li><strong>What:</strong> A bilingual outbound home-insurance voice agent whose branch transitions are gated by a deterministic finite state machine.</li><li><strong>Why it&#39;s different:</strong> The LLM never owns state. A branch outside the allowed set becomes a clarification turn with no state mutation, and tool calls pass through the same gate.</li><li><strong>You get:</strong> A local Python server and dashboard, a natural-language to FSM compiler, an in-memory product RAG, post-call analytics with a durable webhook outbox, and an offline test suite.</li><li><strong>Try it:</strong> The live demo runs the SARA FSM in your browser with browser speech, an OpenAI-compatible LLM, Whisper, Kokoro, OpenAI Realtime or a real Twilio phone call using your own keys.</li><li><strong>Stack:</strong> Python stdlib server, JavaScript/WebRTC demo, Twilio Programmable Voice, OpenAI Realtime, Whisper, Kokoro, SQLite, OpenSpec.</li><li><strong>Status:</strong> Technical preview: local runtime and offline tests are complete; live carrier and cloud paths are exercised through the demo with visitor-supplied credentials.</li></ul>
+</section>
+
+
+<section class="block" id="problem">
+  <h2>Problem</h2>
+  <p>Voice agents drift when conversation state lives only in a prompt: models skip gates, offer discounts early or announce transfers nobody approved. Testing the fix is just as hard when a demo needs a GPU stack, carrier credentials and paid provider keys.</p>
+</section>
+
+
+
+
+
+
+<section class="block" id="how">
+  <h2>How it works</h2>
+
+  <h3>How does the FSM gate the model?</h3>
+  <p class="section-summary"><strong>State transition authority stays in code.</strong></p>
+  <p>Each turn the model returns a branch, spoken text, an action and an FSM event. SARA&#39;s validator computes the allowed branches from the current state and the DESCUENTO_OFRECIDO flag, maps the model output to one controlling branch and rejects anything outside that set by turning the turn into a clarification with no state change. Scripted branches such as the intro, discount offer and goodbye use fixed canonical text.</p>
+
+  <h3>Why is the discount invariant enforced in two places?</h3>
+  <p class="section-summary"><strong>Branch 5 before the discount and branch 2 after it are both invalid.</strong></p>
+  <p>The validator rejects branch 5 (reject discount) while no discount has been offered, rejects branch 2 once the discount is active and rejects branch 5 from the greeting state. The same assertions guard tool-calling providers: an offer_discount tool call after the discount was already offered raises an invariant error and leaves state unchanged.</p>
+
+  <h3>What providers can I plug in?</h3>
+  <p class="section-summary"><strong>Bring your own model hosts and keys, or use the offline persona.</strong></p>
+  <p>The browser demo supports an offline deterministic persona, any OpenAI-compatible /chat/completions endpoint (including Groq and the Hugging Face router), Whisper or OpenAI-compatible transcription endpoints, Kokoro or OpenAI-compatible speech endpoints, and OpenAI Realtime speech-to-speech over WebRTC. Browser speech recognition and speech synthesis work as zero-key fallbacks. Keys stay in the browser and are sent per request only to the chosen provider or the Vercel relay.</p>
+
+  <h3>How does the Twilio phone call work?</h3>
+  <p class="section-summary"><strong>Real outbound calls over turn-based Twilio voice, with the visitor&#39;s own Twilio account.</strong></p>
+  <p>The visitor enters a Twilio Account SID, Auth Token and phone numbers in the browser. A Vercel function starts the outbound call through Twilio&#39;s REST API and points Twilio to a webhook whose encrypted session token carries the FSM state and chosen LLM configuration; each answer runs the same FSM turn and returns TwiML with the reply and the next &lt;Gather&gt;. Twilio provides speech recognition and voice (&lt;Gather&gt;/&lt;Say&gt;), and the LLM comes from the visitor&#39;s configuration. The token is authenticated with AES-256-GCM using the DIALER_DEMO_SECRET environment variable.</p>
+
+  <h3>What runs in the repo versus this hosted demo?</h3>
+  <p class="section-summary"><strong>The repo is the Python runtime and local GPU stack; Vercel hosts the browser demo and thin relays.</strong></p>
+  <p>The repository runs a zero-dependency Python HTTP server, dashboard, local model adapters, FSM compiler, RAG retriever, analytics and a local GPU compose stack. Vercel serves static files and short serverless functions, so it cannot host the long-lived Python server, Twilio Media Streams WebSocket bridge or GPU models. The hosted demo mirrors the SARA FSM rules in JavaScript and adds serverless relays for CORS-restricted providers and Twilio.</p>
+
+</section>
+
+
+
+<section class="block">
+  <h2>Stack</h2>
+  <div class="chips"><span>Python</span><span>JavaScript</span><span>WebRTC</span><span>Twilio Voice</span><span>OpenAI Realtime</span><span>Whisper</span><span>Kokoro</span><span>OpenSpec</span></div>
+</section>
+
+
+
+
+
+<section class="block" id="limitations">
+  <h2>Limitations</h2>
+  <ul><li>The hosted demo runs the SARA insurance scenario only; arbitrary compiled FSM schemas are not loaded in the browser yet.</li><li>Vercel cannot host Twilio Media Streams (WebSocket audio); live phone calls use Twilio &lt;Gather&gt;/&lt;Say&gt; voice with the configured LLM, while Whisper, Kokoro and OpenAI Realtime run in the browser demo.</li><li>Vercel relay mode can reach only public HTTP(S) endpoints; localhost model servers work only in browser-direct mode with CORS enabled.</li><li>Real Twilio calls require DIALER_DEMO_SECRET in the Vercel project environment variables and are billed by Twilio and your model provider.</li><li>Keys entered in the demo stay in the browser, but in relay mode each request carrying a key transits the Vercel function.</li></ul>
+</section>
+
+
+
+
+
+
+<p style="color: var(--muted); font-size: 14px;">Launched 2026-12-19.</p>
+</main>
+<footer class="site"><div class="wrap">Built and maintained by junmiron. <span class="footer-links"><a href="https://www.linkedin.com/in/juanmanuelmiron/">LinkedIn</a><a href="https://github.com/junmiron">GitHub</a><a href="mailto:junmiron@gmail.com">Email</a></span></div></footer>
+</body>
+</html>

@@ -173,6 +173,7 @@ def copy_static():
         "ba-gpt-demo": SITE_DIR / "ba-gpt" / "demo",
         "vitalis-demo": SITE_DIR / "vitalis" / "demo",
         "paseador-demo": SITE_DIR / "paseador" / "demo",
+        "ai-dialer-demo": SITE_DIR / "ai-dialer" / "demo",
     }
     for name, dst in mapping.items():
         src = static / name

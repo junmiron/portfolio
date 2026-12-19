@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SARA AI Dialer — Live Demo</title>
+  <meta name="description" content="Interactive demo of the SARA AI Dialer: deterministic FSM-gated outbound voice agent with configurable OpenAI-compatible, Whisper, Kokoro, OpenAI Realtime and Twilio providers.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="dialer-core.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="back-link">&larr; Portfolio</a>
+    <div class="brand">SARA AI Dialer <span class="demo-tag">live demo</span></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>SARA AI Dialer</h1>
+      <p class="lead">Deterministic FSM-gated outbound voice agent. Configure your own model endpoints and keys below and test a browser call or a real Twilio phone call.</p>
+      <div class="notice">
+        <strong>Keys stay in this browser.</strong> Provider URLs, model names and keys are kept in this tab (or local storage only if you tick "Remember keys") and sent per request only to the provider you choose or to the Vercel relay when you pick relay mode. Nothing is stored server-side or logged. Prefer test keys and never paste production secrets on a shared machine.
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel config-panel" aria-labelledby="config-title">
+        <div class="panel-head">
+          <h2 id="config-title">Provider settings</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearKeysBtn">Clear keys</button>
+        </div>
+
+        <div class="field-row two">
+          <label>Call language
+            <select id="language">
+              <option value="es">Español (es)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </label>
+          <label>Dialogue brain
+            <select id="brainMode">
+              <option value="offline">Offline deterministic (no key)</option>
+              <option value="openai-compatible">OpenAI-compatible LLM</option>
+              <option value="realtime">OpenAI Realtime (speech-to-speech)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="llmFields" class="subpanel">
+          <div class="field-row two">
+            <label>Request path
+              <select id="llmTransport">
+                <option value="proxy">Vercel relay (public hosts)</option>
+                <option value="direct">Direct from browser (localhost/CORS hosts)</option>
+              </select>
+            </label>
+            <label>LLM preset
+              <select id="llmPreset">
+                <option value="">Custom / manual</option>
+                <option value="openai">OpenAI</option>
+                <option value="groq">Groq (OpenAI-compatible)</option>
+                <option value="hf">Hugging Face router (OpenAI-compatible)</option>
+                <option value="ollama">Ollama local (direct only)</option>
+              </select>
+            </label>
+          </div>
+          <label>Base URL
+            <input id="llmBaseUrl" type="url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="field-row two">
+            <label>Model
+              <input id="llmModel" type="text" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+            </label>
+            <label>API key
+              <input id="llmApiKey" type="password" placeholder="sk-... or HF token" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <p class="hint">OpenAI-compatible <code>/chat/completions</code> endpoints. Hugging Face Inference Providers can use the router URL with your HF token. Local hosts like <code>localhost:8000</code> only work in "Direct from browser" mode and need CORS enabled on the endpoint.</p>
+        </div>
+
+        <div id="realtimeFields" class="subpanel">
+          <div class="field-row two">
+            <label>Realtime SDP endpoint
+              <input id="rtEndpoint" type="url" placeholder="https://api.openai.com/v1/realtime" autocomplete="off" spellcheck="false">
+            </label>
+            <label>Realtime model
+              <input id="rtModel" type="text" placeholder="gpt-4o-realtime-preview" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="field-row two">
+            <label>OpenAI API key
+              <input id="rtApiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+            </label>
+            <label>Voice
+              <select id="rtVoice">
+                <option value="alloy">alloy</option>
+                <option value="ash">ash</option>
+                <option value="coral">coral</option>
+                <option value="echo">echo</option>
+                <option value="sage">sage</option>
+                <option value="shimmer">shimmer</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">Browser microphone audio goes over WebRTC; the SDP exchange is relayed through the Vercel function. Tool calls (offer discount, transfer, schedule callback) pass through the same SARA FSM gates as the turn-based mode.</p>
+        </div>
+
+        <div id="sttFields" class="subpanel">
+          <label>Speech-to-text (microphone)
+            <select id="sttMode">
+              <option value="browser">Browser speech recognition (Web Speech API)</option>
+              <option value="whisper">Whisper / OpenAI-compatible transcription endpoint</option>
+              <option value="text">Text only (type your replies)</option>
+            </select>
+          </label>
+          <div id="sttDetail">
+            <div class="field-row two">
+              <label>Request path
+                <select id="sttTransport">
+                  <option value="proxy">Vercel relay (public hosts)</option>
+                  <option value="direct">Direct from browser (localhost/CORS hosts)</option>
+                </select>
+              </label>
+              <label>Model
+                <input id="sttModel" type="text" placeholder="whisper-1" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <label>Transcription endpoint URL
+              <input id="sttEndpoint" type="url" placeholder="https://api.openai.com/v1/audio/transcriptions" autocomplete="off" spellcheck="false">
+            </label>
+            <label>API key
+              <input id="sttApiKey" type="password" placeholder="sk-... or local key" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="hint">OpenAI-compatible <code>/audio/transcriptions</code> multipart endpoint (Faster-Whisper, whisper.cpp server, HF endpoint...). Browser speech recognition works only in Chromium-based browsers; typing always works.</p>
+          </div>
+        </div>
+
+        <div id="ttsFields" class="subpanel">
+          <label>Text-to-speech (SARA voice)
+            <select id="ttsMode">
+              <option value="browser">Browser speech synthesis</option>
+              <option value="kokoro">Kokoro endpoint</option>
+              <option value="openai-speech">OpenAI-compatible speech endpoint</option>
+              <option value="text">Text only (no audio)</option>
+            </select>
+          </label>
+          <div id="ttsDetail">
+            <div class="field-row two">
+              <label>Request path
+                <select id="ttsTransport">
+                  <option value="proxy">Vercel relay (public hosts)</option>
+                  <option value="direct">Direct from browser (localhost/CORS hosts)</option>
+                </select>
+              </label>
+              <label>Voice
+                <input id="ttsVoice" type="text" placeholder="ef_dora / alloy" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <div class="field-row two">
+              <label>Speech endpoint URL
+                <input id="ttsEndpoint" type="url" placeholder="http://localhost:8002/v1/audio/speech" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Model
+                <input id="ttsModel" type="text" placeholder="kokoro / tts-1" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <div class="field-row two">
+              <label>Response format
+                <select id="ttsFormat">
+                  <option value="pcm">pcm (raw PCM16)</option>
+                  <option value="wav">wav</option>
+                  <option value="mp3">mp3</option>
+                </select>
+              </label>
+              <label>PCM sample rate (Hz)
+                <input id="ttsSampleRate" type="number" min="8000" max="48000" step="1000" value="24000">
+              </label>
+            </div>
+            <label>API key (optional)
+              <input id="ttsApiKey" type="password" placeholder="optional" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="hint">Kokoro payload matches the repo client (<code>model: "kokoro"</code>, <code>response_format: "pcm"</code>). OpenAI-compatible speech uses <code>{model, input, voice, response_format}</code>. If a TTS call fails the browser voice reads the reply instead.</p>
+          </div>
+        </div>
+
+        <label class="check-line">
+          <input id="rememberKeys" type="checkbox">
+          Remember settings and keys in this browser (localStorage)
+        </label>
+      </section>
+
+      <section class="panel call-panel" aria-labelledby="call-title">
+        <div class="panel-head">
+          <h2 id="call-title">Browser call simulator</h2>
+          <span id="callStatus" class="pill pill-idle">Idle</span>
+        </div>
+
+        <div class="inspector" id="inspector">
+          <div class="stat"><span class="stat-label">State</span><span class="stat-value" id="stState">initial_greeting</span></div>
+          <div class="stat"><span class="stat-label">Discount offered</span><span class="stat-value" id="stDiscount">false</span></div>
+          <div class="stat"><span class="stat-label">Turns</span><span class="stat-value" id="stTurns">0</span></div>
+          <div class="stat"><span class="stat-label">Last action</span><span class="stat-value" id="stAction">—</span></div>
+        </div>
+        <div class="branch-line">
+          <span class="muted">Allowed branches this turn:</span>
+          <span id="allowedBranches" class="chips"></span>
+        </div>
+        <div id="fallbackNote" class="note warn hidden"></div>
+
+        <div class="call-controls">
+          <button type="button" class="btn btn-primary" id="startBtn">Start call</button>
+          <button type="button" class="btn btn-danger" id="endBtn" disabled>End call</button>
+          <button type="button" class="btn btn-ghost" id="micBtn" disabled>Push to talk</button>
+        </div>
+        <p class="hint" id="micHint"></p>
+
+        <div class="transcript" id="transcript" aria-live="polite">
+          <div class="empty-chat">Start a call to hear SARA's opening line. You can speak through the mic or type below.</div>
+        </div>
+
+        <form class="chat-form" id="chatForm">
+          <input id="userText" type="text" placeholder="Type what the customer says..." autocomplete="off" disabled>
+          <button type="submit" class="btn btn-primary" id="sendBtn" disabled>Send</button>
+        </form>
+
+        <div id="summary" class="summary hidden"></div>
+        <audio id="realtimeAudio" autoplay class="hidden"></audio>
+      </section>
+    </div>
+
+    <section class="panel twilio-panel" aria-labelledby="twilio-title">
+      <div class="panel-head">
+        <h2 id="twilio-title">Real phone call test with Twilio</h2>
+        <span class="pill pill-warn">places a real call</span>
+      </div>
+      <p class="hint">Starts an outbound Twilio Programmable Voice call to your phone. Twilio does speech recognition and voice via <code>&lt;Gather&gt;/&lt;Say&gt;</code>; each turn runs the same SARA FSM and uses the LLM configured above (offline deterministic if Offline mode is selected). Standard Twilio call charges apply. Real calls need <code>DIALER_DEMO_SECRET</code> in the Vercel project environment variables.</p>
+      <div class="twilio-grid">
+        <label>Twilio Account SID
+          <input id="twSid" type="text" placeholder="AC..." autocomplete="off" spellcheck="false">
+        </label>
+        <label>Twilio Auth Token
+          <input id="twToken" type="password" placeholder="auth token" autocomplete="off" spellcheck="false">
+        </label>
+        <label>From number (your Twilio number)
+          <input id="twFrom" type="tel" placeholder="+15550100123" autocomplete="off" spellcheck="false">
+        </label>
+        <label>To number (your phone)
+          <input id="twTo" type="tel" placeholder="+15550100124" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="check-line">
+        <input id="twConfirm" type="checkbox">
+        I understand this places a real phone call and Twilio may charge my account.
+      </label>
+      <div class="call-controls">
+        <button type="button" class="btn btn-warn" id="twCallBtn">Call my phone</button>
+        <span id="twStatus" class="status-text"></span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Demo mirrors the <a href="https://github.com/junmiron/ai-dialer" target="_blank" rel="noopener">AI Dialer</a> SARA FSM gating rules in the browser. Source and full local stack live in the repo. <a href="/">Back to portfolio</a></p>
+    </footer>
+  </main>
+</body>
+</html>
