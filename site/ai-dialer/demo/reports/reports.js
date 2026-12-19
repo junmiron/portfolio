@@ -366,6 +366,17 @@
       '<div class="line">outbox status: <strong>' + escapeHtml(outbox.status) + "</strong>, attempts: " + escapeHtml(String(outbox.attempts)) + "</div>" +
       (outbox.note ? '<div class="line">' + escapeHtml(outbox.note) + "</div>" : "") +
       '<div class="line">payload built from call record + cost + sentiment + transcript; signed with the synthetic demo secret.</div>';
+    var outboxAll = $("outboxAll");
+    if (outboxAll) {
+      var rows = calls.map(function (item) {
+        var cls = item.outbox.status === "delivered" ? "good" : (item.outbox.status === "retrying" ? "warn" : "bad");
+        return '<div class="outbox-all-row' + (item.call_id === c.call_id ? " selected" : "") + '">' +
+          '<span class="mono">' + escapeHtml(item.call_id) + "</span>" +
+          badgeHtml(item.outbox.status + " (" + item.outbox.attempts + ")", cls) +
+          "</div>";
+      }).join("");
+      outboxAll.innerHTML = '<div class="outbox-all-title">Outbox across synthetic calls</div><div class="outbox-all-list">' + rows + "</div>";
+    }
     $("webhookPayload").textContent = JSON.stringify(c.webhook_payload, null, 2);
     $("signatureLine").textContent = signatureCache[c.call_id] || "X-SARA-Signature: computing...";
     computeSignature(c).then(function (line) {
@@ -398,11 +409,44 @@
     $("filterSearch").addEventListener("input", function () { selectCall(selectedId); });
   }
 
+  function applyQueryParams() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("embed") === "1") document.body.classList.add("embed");
+    var focus = params.get("focus") || "";
+    if (focus === "campaign" || focus === "detail" || focus === "webhook") {
+      document.body.classList.add("focus-" + focus);
+    }
+    var map = {
+      outcome: "filterOutcome",
+      language: "filterLanguage",
+      sentiment: "filterSentiment",
+      compliance: "filterCompliance",
+      search: "filterSearch",
+    };
+    Object.keys(map).forEach(function (key) {
+      var val = params.get(key);
+      if (val != null && val !== "") {
+        var el = $(map[key]);
+        if (el) el.value = val;
+      }
+    });
+    var callParam = params.get("call");
+    if (callParam) {
+      for (var i = 0; i < calls.length; i++) {
+        if (calls[i].call_id === callParam) {
+          selectedId = callParam;
+          break;
+        }
+      }
+    }
+  }
+
   function init() {
     calls = A.enrichCalls(A.syntheticCalls());
     selectedId = calls[0].call_id;
     populateFilters();
     bindFilters();
+    applyQueryParams();
     renderCampaign();
     renderTable();
     renderDetail();

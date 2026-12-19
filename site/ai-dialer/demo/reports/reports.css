@@ -173,8 +173,23 @@ tbody td { padding: 8px 10px; white-space: nowrap; }
 .transcript-list .bubble { max-width: 92%; }
 .empty-state { color: var(--muted); font-size: 12.5px; padding: 10px; }
 
-.outbox-info { font-size: 12.5px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+.outbox-info { font-size: 12.5px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; }
 .outbox-info .line { color: var(--muted); }
+.outbox-all { margin-bottom: 12px; }
+.outbox-all-title { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 5px; }
+.outbox-all-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+.outbox-all-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); }
+.outbox-all-row.selected { border-color: var(--accent); }
+.outbox-all-row .badge { font-size: 9.5px; padding: 1px 6px; }
+
+body.embed .site-header, body.embed .hero, body.embed .footer { display: none; }
+body.embed .reports-wrap { padding-top: 0; padding-bottom: 12px; }
+body.embed.focus-campaign .log-panel, body.embed.focus-campaign .detail-grid { display: none; }
+body.embed.focus-detail .campaign-panel, body.embed.focus-detail .log-panel { display: none; }
+body.embed.focus-detail .detail-grid { margin-top: 0; }
+body.embed.focus-webhook .campaign-panel, body.embed.focus-webhook .log-panel, body.embed.focus-webhook .detail-panel { display: none; }
+body.embed.focus-webhook .detail-grid { grid-template-columns: 1fr; margin-top: 0; }
+body.embed.focus-webhook .webhook-panel { position: static; }
 .payload-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
 .payload-panel pre, .webhook-panel pre {
   margin: 0;

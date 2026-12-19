@@ -60,7 +60,15 @@
 
         <div class="provider-strip" id="providerStrip"></div>
 
-        <div class="stage-grid">
+        <div id="reportView" class="report-view hidden">
+          <div class="report-view-bar">
+            <span id="reportViewLabel">Synthetic reports page</span>
+            <a id="reportOpenLink" href="../reports/?embed=1" target="_blank" rel="noopener">Open full report page &nearr;</a>
+          </div>
+          <iframe id="reportFrame" title="Synthetic reports and sentiment analysis" loading="lazy"></iframe>
+        </div>
+
+        <div class="stage-grid" id="stageGrid">
           <div class="simulator">
             <div class="panel-head">
               <h3>Call simulator</h3>
@@ -106,6 +114,7 @@
         <ol id="chapterList" class="chapter-list"></ol>
         <div class="side-cta">
           <a class="btn btn-primary btn-sm" href="../">Open the live demo &rarr;</a>
+          <a class="btn btn-ghost btn-sm" href="../reports/">Reports page</a>
           <a class="btn btn-ghost btn-sm" href="/ai-dialer/">Project page</a>
         </div>
       </aside>

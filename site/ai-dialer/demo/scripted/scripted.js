@@ -11,8 +11,8 @@
     { id: "voice", title: "Whisper STT + Kokoro TTS", feature: "Speech endpoints via relay or direct browser mode" },
     { id: "realtime", title: "OpenAI Realtime WebRTC", feature: "Speech-to-speech with FSM-gated Realtime tools" },
     { id: "twilio", title: "Real Twilio phone call", feature: "Gather/Say voice, encrypted session token, FSM per webhook" },
-    { id: "reports", title: "Reports & sentiment (synthetic)", feature: "Costs, outcomes, sentiment trajectory, objections, compliance audit, CRM webhook" },
-    { id: "summary", title: "Provider matrix and notes", feature: "Full feature coverage, security notes and live demo link" }
+    { id: "reports", title: "Reports & sentiment (synthetic)", feature: "Embedded report page: campaign, sentiment trajectory, compliance, CRM outbox" },
+    { id: "summary", title: "Explore reports & next steps", feature: "Full embedded reports dashboard, features recap and live demo links" }
   ];
 
   function xmlEscape(s) {
@@ -47,6 +47,8 @@
         summary: null,
         phone: null,
         wave: false,
+        view: "call",
+        reportUrl: null,
       };
       if (overrides) {
         Object.keys(overrides).forEach(function (k) { cur[k] = overrides[k]; });
@@ -483,195 +485,56 @@
     // 7. Reports & sentiment analysis (synthetic dataset)
     // ------------------------------------------------------------------
     var syntheticCalls = A.enrichCalls(A.syntheticCalls());
-    var campaign = A.summarizeCampaign(syntheticCalls);
     var callOne = syntheticCalls[0];
     var callCompliance = syntheticCalls[6];
     var callRetry = syntheticCalls[7];
 
     start("reports", {
+      view: "reports",
+      reportUrl: "../reports/?embed=1&focus=campaign",
       provider: {
-        brain: "cost_tracker.py rates",
-        stt: "sentiment_analyzer.py heuristic",
-        tts: "reporter.py campaign summary",
+        brain: "reports page (embedded)",
+        stt: "cost_tracker.py rates",
+        tts: "sentiment_analyzer.py heuristic",
         telephony: "8 synthetic calls",
       },
       state: Object.assign(C.newState("es"), {
-        currentState: callOne.outcome === "DISCOUNT_ACCEPTED" ? "transferring_to_human" : "terminated",
+        currentState: "transferring_to_human",
         discountOffered: true,
         turnCount: 3,
         isTerminal: true,
         outcome: callOne.outcome,
         lastAction: "TRANSFER_TO_AGENT",
       }),
-      transcript: [
-        { role: "system", text: "Synthetic campaign: " + campaign.total_calls + " calls | conversion " + campaign.conversion_rate.toFixed(1) + "% | avg duration " + campaign.avg_duration_seconds.toFixed(1) + "s | total spend $" + campaign.total_spend_usd.toFixed(4) + " | compliance " + campaign.compliance_rate },
-        { role: "system", text: "Sentiment distribution: positive " + campaign.sentiment_distribution.positive + " | neutral " + campaign.sentiment_distribution.neutral + " | negative " + campaign.sentiment_distribution.negative },
-        { role: "system", text: "Cost breakdown: STT $" + campaign.cost_breakdown.stt_total.toFixed(4) + " | LLM $" + campaign.cost_breakdown.llm_total.toFixed(4) + " | TTS $" + campaign.cost_breakdown.tts_total.toFixed(4) + " | Telephony $" + campaign.cost_breakdown.telephony_total.toFixed(4) },
-        { role: "assistant", text: "The reports page shows this synthetic campaign as a filterable call log with per-call reports, charts and CRM webhook outbox state." },
-      ],
-      inspector: {
-        title: "Campaign summary (synthetic data)",
-        body: JSON.stringify(campaign, null, 2),
-      },
     });
-    record("Campaign report from synthetic calls", "Eight synthetic calls cover accepted, discount-accepted, callback, rejected and no-answer outcomes. The cost model uses the same rates as cost_tracker.py (STT, LLM tokens, TTS characters, telephony minutes).", 4200);
+    record("Campaign report from synthetic calls", "This embedded view is the actual synthetic Reports page: campaign KPIs, outcome and sentiment charts, and the itemized cost breakdown computed in the browser with the repo's cost rates.", 5600);
 
-    cur.state = Object.assign(C.newState("es"), {
-      currentState: "transferring_to_human",
-      discountOffered: true,
-      turnCount: callOne.history.length,
-      isTerminal: true,
-      outcome: callOne.outcome,
-      lastAction: "TRANSFER_TO_AGENT",
-    });
-    cur.provider = {
-      brain: "post-call sentiment analyzer",
-      stt: "trajectory: start -> mid -> end",
-      tts: "objections + executive summary",
-      telephony: "call " + callOne.call_id,
-    };
-    cur.wave = false;
-    cur.phone = null;
-    cur.summary = null;
-    cur.fallbackNote = null;
-    cur.transcript = [];
-    callOne.history.slice(0, 2).forEach(function (turn) {
-      add("user", turn.user_text);
-      add("assistant", turn.response);
-    });
-    add("system", "Sentiment trajectory: " + callOne.sentiment.sentiment_trajectory.start_sentiment + " -> " + callOne.sentiment.sentiment_trajectory.mid_sentiment + " -> " + callOne.sentiment.sentiment_trajectory.end_sentiment + " | overall " + callOne.sentiment.overall_sentiment + " (" + callOne.sentiment.sentiment_score.toFixed(2) + ")");
-    add("system", "Objections: " + (callOne.sentiment.primary_objections.join("; ") || "none") + " | compliance: " + (callOne.sentiment.compliance_passed ? "passed" : "flagged"));
-    setInspector("Per-call sentiment report (synthetic)", JSON.stringify({
-      call_id: callOne.call_id,
-      outcome: callOne.outcome,
-      duration_seconds: callOne.duration_seconds,
-      sentiment: callOne.sentiment,
-      cost: callOne.cost,
-      usage: callOne.usage,
-    }, null, 2));
-    record("Per-call sentiment trajectory and objections", "The analyzer scores each customer turn (negative, busy, positive), maps start/mid/end sentiment, extracts objection tags, checks compliance and writes an executive summary — all after the call so live audio latency stays untouched.", 4200);
+    cur.reportUrl = "../reports/?embed=1&focus=detail&call=" + encodeURIComponent(callOne.call_id);
+    record("Per-call sentiment trajectory and objections", "The embedded report page is focused on synthetic call " + callOne.call_id + ": Start/Mid/End trajectory, objections, compliance audit, itemized cost, usage and transcript, with the CRM webhook alongside.", 5600);
 
-    cur.provider = {
-      brain: "compliance audit",
-      stt: "discount cue count",
-      tts: "outbox delivery state",
-      telephony: "synthetic anomaly",
-    };
-    cur.state = Object.assign(C.newState("es"), {
-      currentState: "transferring_to_human",
-      discountOffered: true,
-      turnCount: callCompliance.history.length,
-      isTerminal: true,
-      outcome: callCompliance.outcome,
-      lastAction: "TRANSFER_TO_AGENT",
-    });
-    cur.transcript = [];
-    add("user", callCompliance.history[1].user_text);
-    add("assistant", callCompliance.history[1].response);
-    add("system", "Compliance audit flagged " + callCompliance.call_id + ": " + callCompliance.sentiment.compliance_notes.join(" "));
-    add("system", "Synthetic " + callRetry.call_id + " (" + callRetry.outcome + "): " + callRetry.sentiment.executive_summary + " Outbox: " + callRetry.outbox.status + ", attempts " + callRetry.outbox.attempts + " (" + callRetry.outbox.note + ")");
-    setInspector("Compliance audit + outbox retry (synthetic)", JSON.stringify({
-      flagged_call: {
-        call_id: callCompliance.call_id,
-        outcome: callCompliance.outcome,
-        compliance_passed: callCompliance.sentiment.compliance_passed,
-        compliance_notes: callCompliance.sentiment.compliance_notes,
-        discount_cue_turns: callCompliance.history.filter(function (t) { return t.response.indexOf("10% de descuento") !== -1; }).length,
-      },
-      retry_call: {
-        call_id: callRetry.call_id,
-        outcome: callRetry.outcome,
-        sentiment: callRetry.sentiment,
-        outbox: callRetry.outbox,
-      },
-    }, null, 2));
-    record("Compliance audit and durable outbox retry", "A synthetic anomaly offers the 10% discount twice, so the audit flags it; another synthetic no-answer call shows the CRM webhook queued for retry with backoff instead of dropping the event.", 4400);
+    cur.reportUrl = "../reports/?embed=1&focus=detail&call=" + encodeURIComponent(callCompliance.call_id);
+    record("Compliance audit flags a repeated discount", "Synthetic call " + callCompliance.call_id + " intentionally offers the 10% discount twice; the embedded report page flags the compliance audit and explains the violation.", 5600);
 
-    cur.provider = {
-      brain: "CRM payload builder",
-      stt: "HMAC-SHA256 signature",
-      tts: "outbox status per call",
-      telephony: "webhook_outbox",
-    };
-    cur.state = Object.assign(C.newState("es"), {
-      currentState: "transferring_to_human",
-      discountOffered: true,
-      turnCount: callOne.history.length,
-      isTerminal: true,
-      outcome: callOne.outcome,
-      lastAction: "TRANSFER_TO_AGENT",
-    });
-    cur.transcript = [
-      { role: "system", text: "Webhook event call.completed built for " + callOne.call_id + " -> lead_status " + callOne.webhook_payload.call.lead_status },
-      { role: "system", text: "Outbox statuses: " + syntheticCalls.map(function (c) { return c.call_id + " " + c.outbox.status + " (" + c.outbox.attempts + ")"; }).join(", ") },
-      { role: "assistant", text: "Open the Reports page to filter synthetic calls and inspect each webhook payload, signature and outbox state." },
-    ];
-    setInspector("CRM webhook payload (synthetic)", JSON.stringify({
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "X-SARA-Event": "call.completed",
-        "X-SARA-Call-ID": callOne.call_id,
-        "X-SARA-Signature": "sha256=<HMAC of timestamp.nonce.body>",
-      },
-      outbox: syntheticCalls.map(function (c) { return { call_id: c.call_id, status: c.outbox.status, attempts: c.outbox.attempts, note: c.outbox.note || null }; }),
-      payload: callOne.webhook_payload,
-    }, null, 2));
-    record("CRM webhook payload and durable outbox", "Each completed call builds the normalized CRM event (lead status, sentiment analysis, cost/usage financials, transcript) and drains it through the durable SQLite outbox with HMAC signature, retries and exponential backoff.", 4400);
+    cur.reportUrl = "../reports/?embed=1&focus=webhook&call=" + encodeURIComponent(callRetry.call_id);
+    record("CRM webhook payload and durable outbox", "Focused on the webhook panel: the signed call.completed payload, the selected call's retry state, and the outbox status across all synthetic calls (delivered, retried, retrying).", 5600);
 
     // ------------------------------------------------------------------
-    // 8. Provider matrix and notes
+    // 8. Explore the full reports page and next steps
     // ------------------------------------------------------------------
     start("summary", {
+      view: "reports",
+      reportUrl: "../reports/?embed=1",
       provider: {
-        brain: "All modes available",
-        stt: "Browser / Whisper / Realtime / Twilio",
-        tts: "Browser / Kokoro / OpenAI speech / Realtime / Twilio",
-        telephony: "Browser simulator / Twilio live calls",
-      },
-      inspector: {
-        title: "Feature matrix",
-        body: JSON.stringify({
-          dialogue_brains: [
-            "Offline deterministic persona",
-            "OpenAI-compatible /chat/completions (OpenAI, Groq, HF router, vLLM, Ollama)",
-            "OpenAI Realtime WebRTC with FSM-gated tools"
-          ],
-          speech: [
-            "Browser Web Speech API (STT + TTS)",
-            "Whisper / OpenAI-compatible transcription endpoint",
-            "Kokoro / OpenAI-compatible speech endpoint"
-          ],
-          telephony: [
-            "Browser call simulator (text, speech, audio)",
-            "Twilio Programmable Voice <Gather>/<Say>"
-          ],
-          reports: [
-            "Campaign summary: calls, conversion, duration, spend, compliance, avg sentiment",
-            "Outcome + sentiment distribution charts and itemized cost breakdown",
-            "Call log filters and per-call sentiment trajectory, objections, transcript",
-            "Compliance audit and CRM webhook payload with durable outbox state"
-          ],
-          safeguards: [
-            "Branch 2 and branch 5 invariants",
-            "Tool-call gate on every transition",
-            "Encrypted Twilio session token (AES-256-GCM)",
-            "SSRF guard on relay endpoints",
-            "Keys stay in the browser; no server storage"
-          ]
-        }, null, 2),
+        brain: "full reports page (embedded)",
+        stt: "campaign + call log + detail",
+        tts: "webhook + outbox",
+        telephony: "8 synthetic calls",
       },
     });
-    record("Every provider path in one shared FSM core", "The same branch rules and gate logic drive the offline persona, LLM relay, Realtime tools and Twilio webhooks. The demo mirrors the Python SARAFSM rules from the ai-dialer repository.", 4200);
+    record("Explore the full synthetic reports page", "This is the real Reports page embedded with no focus filter: browse the campaign summary, filter the call log, open any call report, and inspect webhook payloads and outbox states. Use the link above the frame to open it full-page.", 6000);
 
-    cur.transcript = [{ role: "assistant", text: "Tour complete. Open the live demo to bring your own keys, or open the Reports page to explore the synthetic campaign and sentiment analysis." }];
-    cur.inspector = {
-      title: "Try it live",
-      body: "Live demo: https://portfolio-eight-plum-11.vercel.app/ai-dialer/demo/\n" +
-        "Reports & sentiment (synthetic data): https://portfolio-eight-plum-11.vercel.app/ai-dialer/demo/reports/\n\n" +
-        "No keys needed for the offline persona or the synthetic reports. Bring your own keys for an OpenAI-compatible LLM, Whisper, Kokoro, OpenAI speech, OpenAI Realtime or Twilio.\n\n" +
-        "Twilio live calls: add DIALER_DEMO_SECRET (16+ characters) in the Vercel project environment variables, redeploy, then tick the call confirmation in the live demo.",
-    };
-    record("Tour complete - open the live demo", "No keys were needed for this tour. The live demo adds your providers and a real Twilio phone call path on top of the same FSM; the Reports page adds a filterable synthetic campaign dashboard.", 4200);
+    cur.reportUrl = "../reports/?embed=1";
+    record("Tour complete - open the live demo or the reports page", "All demo features are covered: offline FSM calls, LLM and tool gating, English callbacks, Whisper + Kokoro, OpenAI Realtime, Twilio live calls, and the synthetic reports with sentiment analysis, compliance audit and CRM outbox. Open the live demo for your own keys or the full Reports page to interact with the data.", 6000);
 
     return steps;
   }
@@ -785,6 +648,22 @@
     var meta = chaptersWithIndices();
     var ci = 0;
     for (var i = 0; i < meta.length; i++) if (meta[i].id === step.chapter) ci = meta[i].index;
+
+    var isReports = step.view === "reports";
+    $("providerStrip").classList.toggle("hidden", isReports);
+    $("stageGrid").classList.toggle("hidden", isReports);
+    var reportView = $("reportView");
+    reportView.classList.toggle("hidden", !isReports);
+    if (isReports) {
+      var reportUrl = step.reportUrl || "../reports/?embed=1";
+      $("reportViewLabel").textContent = step.title;
+      $("reportOpenLink").href = reportUrl;
+      var frame = $("reportFrame");
+      if (frame.getAttribute("data-src") !== reportUrl) {
+        frame.setAttribute("data-src", reportUrl);
+        frame.src = reportUrl;
+      }
+    }
 
     $("chapterBadge").textContent = "Chapter " + (ci + 1) + " / " + CHAPTERS.length;
     $("stepTitle").textContent = step.title;
