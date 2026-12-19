@@ -42,6 +42,9 @@ code {
   background: #0d1017;
 }
 .back-link { color: var(--muted); font-size: 14px; }
+.top-nav { display: flex; gap: 14px; font-size: 14px; }
+.top-nav a { color: var(--muted); }
+.top-nav a:hover { color: var(--text); }
 .brand { font-weight: 600; letter-spacing: .2px; }
 .demo-tag {
   font-size: 11px;

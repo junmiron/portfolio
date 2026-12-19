@@ -542,17 +542,16 @@
     return { turn: deterministicTurn(state, userText), fallbackReason: fallbackReason, usedLlm: false };
   }
 
-  async function runTurn(stateInput, userText, llmConfig) {
-    var state = cloneState(stateInput || newState((llmConfig && llmConfig.language) || "es"));
+  function applyTurn(stateInput, userText, turn, meta) {
+    var state = cloneState(stateInput);
     var lang = langKey(state.language);
     if (state.isTerminal) {
-      return { state: state, response: CANONICAL_RESPONSES[lang].final_polite_goodbye, isTerminal: true, action: null, branch: null, usage: null, fallbackReason: null, usedLlm: false };
+      return { state: state, response: CANONICAL_RESPONSES[lang].final_polite_goodbye, isTerminal: true, action: null, branch: null, usage: null, fallbackReason: meta ? meta.fallbackReason : null, usedLlm: !!(meta && meta.usedLlm) };
     }
     var allowed = getAllowedBranches(state.currentState, state.discountOffered);
     state.turnCount += 1;
 
-    var generated = await generateTurn(state, userText, llmConfig);
-    var turn = generated.turn || {};
+    turn = turn || {};
     var response = typeof turn.text === "string" ? turn.text : "";
     var actionTrigger = turn.action == null ? null : turn.action;
     var fsmEvent = turn.fsm_event == null ? "" : turn.fsm_event;
@@ -596,9 +595,25 @@
       action: actionTrigger,
       branch: selectedBranch,
       usage: turn.usage || null,
+      fallbackReason: meta ? meta.fallbackReason : null,
+      usedLlm: !!(meta && meta.usedLlm),
+    };
+  }
+
+  async function runTurn(stateInput, userText, llmConfig) {
+    var state = cloneState(stateInput || newState((llmConfig && llmConfig.language) || "es"));
+    if (state.isTerminal) {
+      return applyTurn(state, userText, {}, { fallbackReason: null, usedLlm: false });
+    }
+    var generated = await generateTurn(state, userText, llmConfig);
+    return applyTurn(state, userText, generated.turn || {}, {
       fallbackReason: generated.fallbackReason,
       usedLlm: generated.usedLlm,
-    };
+    });
+  }
+
+  function applyModelTurn(stateInput, userText, turn) {
+    return applyTurn(stateInput, userText, turn || {}, { fallbackReason: null, usedLlm: true });
   }
 
   async function transcribeAudio(config, audioBytes, contentType, filename, language) {
@@ -755,6 +770,7 @@
     deterministicTurn: deterministicTurn,
     buildSystemPrompt: buildSystemPrompt,
     runTurn: runTurn,
+    applyModelTurn: applyModelTurn,
     callChatCompletion: callChatCompletion,
     extractUsage: extractUsage,
     transcribeAudio: transcribeAudio,

@@ -9,14 +9,18 @@ status: technical preview
 links:
   github: https://github.com/junmiron/ai-dialer
   demo: /ai-dialer/demo/
+  demo_recorded: /ai-dialer/demo/scripted/
   contact: https://www.linkedin.com/in/juanmanuelmiron/
 demo_cta: "Open the live SARA dialer demo"
-demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all."
+demo_recorded_cta: "take the scripted feature tour"
+demo_intro: "Bring your own Twilio credentials and model endpoints, or run it offline with no keys at all. No keys handy? The scripted tour walks through every feature with representative payloads."
 assets:
   cover: ai-dialer-demo.png
   screenshots:
     - file: ai-dialer-demo.png
       caption: "The live demo: provider settings, SARA call simulator, FSM state inspector and Twilio call test."
+    - file: scripted-tour.png
+      caption: "The scripted feature tour: guided walkthrough of offline calls, LLM gating, Whisper, Kokoro, OpenAI Realtime and Twilio."
 tldr:
   - label: "What"
     text: "A bilingual outbound home-insurance voice agent whose branch transitions are gated by a deterministic finite state machine."

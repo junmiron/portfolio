@@ -99,6 +99,7 @@ def load_manifests():
         data["_cover"] = f"/assets/{data['slug']}/{cover}" if cover and (base / cover).is_file() else None
         data.setdefault("demo_intro", None)
         data.setdefault("demo_embed", None)
+        data.setdefault("demo_recorded_cta", None)
 
         # normalize optional fields for the templates
         data.setdefault("stack", [])

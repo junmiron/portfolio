@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SARA AI Dialer — Scripted Feature Tour</title>
+  <meta name="description" content="Scripted walkthrough of every SARA AI Dialer demo feature: offline FSM call, OpenAI-compatible LLM gating, Whisper, Kokoro, OpenAI Realtime and Twilio.">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="scripted.css">
+  <script src="../dialer-core.js"></script>
+  <script src="scripted.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="back-link">&larr; Portfolio</a>
+    <div class="brand">SARA AI Dialer <span class="demo-tag">scripted tour</span></div>
+    <nav class="top-nav">
+      <a href="../">Live demo</a>
+      <a href="/ai-dialer/">Project page</a>
+    </nav>
+  </header>
+
+  <main class="wrap tour-wrap">
+    <section class="hero">
+      <h1>Scripted feature tour</h1>
+      <p class="lead">A guided, zero-key walkthrough of every path in the demo: the offline SARA call, deterministic FSM gating of model branches and tool calls, English callback flow, Whisper STT, Kokoro TTS, OpenAI Realtime WebRTC and a real Twilio phone call.</p>
+      <div class="notice"><strong>Runs entirely in this page.</strong> The tour uses the same <code>dialer-core.js</code> FSM rules as the live demo and shows representative provider payloads. No network calls, keys, or costs are involved.</div>
+    </section>
+
+    <div class="tour-layout">
+      <section class="panel stage-panel" aria-labelledby="stage-title">
+        <div class="tour-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="playBtn">Pause</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="restartBtn">Restart</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="nextBtn">Next step</button>
+          <label class="speed-label">Speed
+            <select id="speed">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </label>
+          <span id="stepCounter" class="step-counter">1 / 1</span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+
+        <div class="stage-header">
+          <span class="pill pill-live" id="chapterBadge">Chapter</span>
+          <div>
+            <h2 id="stepTitle" class="stage-title">Loading tour...</h2>
+            <p id="stepNote" class="step-note"></p>
+          </div>
+        </div>
+
+        <div class="provider-strip" id="providerStrip"></div>
+
+        <div class="stage-grid">
+          <div class="simulator">
+            <div class="panel-head">
+              <h3>Call simulator</h3>
+              <span id="callStatus" class="pill pill-idle">Idle</span>
+            </div>
+            <div class="inspector">
+              <div class="stat"><span class="stat-label">State</span><span class="stat-value" id="stState">—</span></div>
+              <div class="stat"><span class="stat-label">Discount offered</span><span class="stat-value" id="stDiscount">false</span></div>
+              <div class="stat"><span class="stat-label">Turns</span><span class="stat-value" id="stTurns">0</span></div>
+              <div class="stat"><span class="stat-label">Last action</span><span class="stat-value" id="stAction">—</span></div>
+            </div>
+            <div class="branch-line">
+              <span class="muted">Allowed branches:</span>
+              <span id="allowedBranches" class="chips"></span>
+            </div>
+            <div id="fallbackNote" class="note warn hidden"></div>
+            <div id="phone" class="phone hidden">
+              <div class="phone-row">
+                <span class="phone-icon" aria-hidden="true"></span>
+                <div>
+                  <div id="phoneStatus" class="phone-status"></div>
+                  <div id="phoneDetail" class="phone-detail"></div>
+                </div>
+              </div>
+            </div>
+            <div id="transcript" class="transcript" aria-live="polite"></div>
+            <div id="wave" class="wave hidden" aria-hidden="true"></div>
+            <div id="summary" class="summary hidden"></div>
+          </div>
+
+          <div class="payload">
+            <div class="panel-head">
+              <h3 id="payloadTitle">Scripted payload</h3>
+            </div>
+            <pre id="payloadBody"></pre>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel chapters-panel" aria-labelledby="chapters-title">
+        <h2 id="chapters-title">Chapters &amp; features</h2>
+        <p class="muted side-note">Click a chapter to jump to it. The tour pauses so you can read each step.</p>
+        <ol id="chapterList" class="chapter-list"></ol>
+        <div class="side-cta">
+          <a class="btn btn-primary btn-sm" href="../">Open the live demo &rarr;</a>
+          <a class="btn btn-ghost btn-sm" href="/ai-dialer/">Project page</a>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p>Scripted tour uses representative payloads; provider creds are never required here. <a href="../">Try the live demo with your own keys</a> or <a href="/">back to the portfolio</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
