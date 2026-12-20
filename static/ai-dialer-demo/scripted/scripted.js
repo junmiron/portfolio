@@ -210,6 +210,38 @@
     }, null, 2));
     record("Tool calls pass through the same gate", "OpenAI Realtime and tool-calling providers can request offer_discount, transfer_to_human_advisor or schedule_callback. An unauthorized call raises an invariant error and leaves state unchanged.", 3200);
 
+    var schedBusy = C.applyModelTurn(cur.state, "Estoy ocupado, llamame más tarde", {
+      branch: "branch_3_busy",
+      action: "NONE",
+      fsm_event: "BUSY",
+      text: "No hay problema, ¿agendamos para más tarde hoy o mañana?",
+    });
+    var schedBlocked = C.applyModelTurn(schedBusy.state, "¿Me hacés otro descuento?", {
+      branch: "branch_2_reject_initial",
+      action: "NONE",
+      fsm_event: "OFFER_DISCOUNT",
+      text: "Claro, te ofrezco otro 10% extra.",
+    });
+    add("system", "FSM gate blocked branch_2_reject_initial from scheduling_callback with discount_offered=true: clarification returned, state unchanged.");
+    setInspector("Duplicate discount from scheduling_callback", JSON.stringify({
+      state_before: schedBusy.state.currentState,
+      discount_offered: schedBusy.state.discountOffered,
+      allowed_branches: C.getAllowedBranches(schedBusy.state.currentState, schedBusy.state.discountOffered),
+      model_proposed: {
+        branch: "branch_2_reject_initial",
+        fsm_event: "OFFER_DISCOUNT",
+        text: "Claro, te ofrezco otro 10% extra."
+      },
+      fsm_gate: {
+        accepted: false,
+        branch_replaced_with: schedBlocked.branch,
+        response: schedBlocked.response,
+        state_after: schedBlocked.state.currentState,
+        discount_offered: schedBlocked.state.discountOffered
+      }
+    }, null, 2));
+    record("Scheduling-callback discount bypass is closed", "When a customer becomes busy after the discount was already offered, branch_2 is removed from the allowed set. A model that tries to re-offer the discount from scheduling_callback gets a clarification with no state mutation.", 3400);
+
     var fallbackTurn = await C.runTurn(cur.state, "Bueno dale, me interesa", { mode: "offline" });
     cur.state = fallbackTurn.state;
     cur.active = false;

@@ -2,8 +2,9 @@
  *
  * Shared by the browser demo and the Vercel serverless functions. Mirrors the
  * Python SARAFSM rules in github.com/junmiron/ai-dialer so the public demo keeps
- * the same branch gating: branch 5 cannot fire before the discount is offered and
- * branch 2 cannot fire after it.
+ * the same branch gating: branch 5 cannot fire before the discount is offered,
+ * branch 2 cannot fire after it, and the discount cannot be re-offered from
+ * scheduling_callback once it has already been offered.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -172,7 +173,9 @@
       return b;
     }
     if (currentState === CallState.SCHEDULING_CALLBACK) {
-      return [BranchId.BRANCH_1_ACCEPT, BranchId.BRANCH_2_REJECT_INITIAL, BranchId.BRANCH_3_BUSY, BranchId.BRANCH_4_OFF_TOPIC];
+      var c = [BranchId.BRANCH_1_ACCEPT, BranchId.BRANCH_2_REJECT_INITIAL, BranchId.BRANCH_3_BUSY, BranchId.BRANCH_4_OFF_TOPIC];
+      if (discountOffered) c = c.filter(function (b) { return b !== BranchId.BRANCH_2_REJECT_INITIAL; });
+      return c;
     }
     if (currentState === CallState.POLICY_EXPIRY_REMINDER) {
       return [BranchId.BRANCH_3_BUSY, BranchId.BRANCH_5_REJECT_DISCOUNT, BranchId.BRANCH_4_OFF_TOPIC];
@@ -258,7 +261,10 @@
       state.outcome = state.discountOffered ? CallOutcome.DISCOUNT_ACCEPTED : CallOutcome.ACCEPTED_TRANSFERRED;
       state.isTerminal = true;
       actionTrigger = "TRANSFER_TO_AGENT";
-    } else if (fsmEvent === "OFFER_DISCOUNT" || (selectedBranch === BranchId.BRANCH_2_REJECT_INITIAL && !state.discountOffered)) {
+    } else if (
+      (fsmEvent === "OFFER_DISCOUNT" && !state.discountOffered) ||
+      (selectedBranch === BranchId.BRANCH_2_REJECT_INITIAL && !state.discountOffered)
+    ) {
       state.discountOffered = true;
       state.currentState = CallState.OFFER_DISCOUNT;
       state.isTerminal = false;

@@ -19,15 +19,31 @@
     } catch (e) { return iso; }
   }
 
+  var OUTCOME_META = {
+    ACCEPTED_TRANSFERRED: { label: "Transferred to advisor", color: "#a78bfa" },
+    DISCOUNT_ACCEPTED: { label: "Discount accepted", color: "#4ade80" },
+    CALLBACK_SCHEDULED: { label: "Callback scheduled", color: "#fbbf24" },
+    REJECTED_FINAL: { label: "Not interested", color: "#f87171" },
+    BUSY_NO_SCHEDULE: { label: "Retry later", color: "#fbbf24" },
+    OUT_OF_SCOPE: { label: "Out of scope", color: "#f87171" },
+    VOICEMAIL_DETECTED: { label: "Voicemail", color: "#9aa3b5" },
+    FAILED_OR_NO_ANSWER: { label: "No answer", color: "#9aa3b5" },
+    NOT_INTERESTED: { label: "Not interested", color: "#f87171" },
+    RETRY_LATER: { label: "Retry later", color: "#fbbf24" },
+    VOICEMAIL: { label: "Voicemail", color: "#9aa3b5" },
+    NO_ANSWER: { label: "No answer", color: "#9aa3b5" },
+  };
+
+  function outcomeMeta(outcome) {
+    return OUTCOME_META[outcome] || { label: String(outcome || "unknown").replace(/_/g, " ").toLowerCase(), color: "#64748b" };
+  }
+
   function outcomeColor(outcome) {
-    var colors = {
-      DISCOUNT_ACCEPTED: "#4ade80",
-      ACCEPTED_TRANSFERRED: "#a78bfa",
-      CALLBACK_SCHEDULED: "#fbbf24",
-      REJECTED_FINAL: "#f87171",
-      FAILED_OR_NO_ANSWER: "#9aa3b5",
-    };
-    return colors[outcome] || "#64748b";
+    return outcomeMeta(outcome).color;
+  }
+
+  function outcomeLabel(outcome) {
+    return outcomeMeta(outcome).label;
   }
 
   function badgeHtml(text, cls) {
@@ -50,7 +66,7 @@
   }
 
   function outcomeBadge(outcome) {
-    return '<span class="badge outcome-' + escapeHtml(outcome) + '">' + escapeHtml(outcome) + "</span>";
+    return '<span class="badge outcome-' + escapeHtml(outcome) + '" title="' + escapeHtml(outcome) + '">' + escapeHtml(outcomeLabel(outcome)) + "</span>";
   }
 
   function renderCampaign() {
@@ -128,7 +144,8 @@
       dot.className = "legend-dot";
       dot.style.background = l.color;
       var label = document.createElement("span");
-      label.textContent = l.key;
+      label.textContent = outcomeLabel(l.key);
+      label.title = l.key;
       var pct = document.createElement("span");
       pct.className = "pct";
       pct.textContent = l.val + " (" + l.pct + "%)";
@@ -206,7 +223,7 @@
     outcomes.sort().forEach(function (o) {
       var opt = document.createElement("option");
       opt.value = o;
-      opt.textContent = o;
+      opt.textContent = outcomeLabel(o);
       outcomeSel.appendChild(opt);
     });
   }
@@ -290,7 +307,7 @@
     var traj = s.sentiment_trajectory;
     var html = "";
     html += '<div class="detail-header">' +
-      "<h3>" + escapeHtml(c.outcome) + "</h3>" +
+      "<h3>" + escapeHtml(outcomeLabel(c.outcome)) + "</h3>" +
       outcomeBadge(c.outcome) +
       sentimentBadge(s.overall_sentiment) +
       (s.compliance_passed ? badgeHtml("compliance passed", "good") : badgeHtml("compliance flagged", "bad")) +

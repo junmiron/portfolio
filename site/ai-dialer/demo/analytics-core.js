@@ -51,6 +51,20 @@
     return "neutral";
   }
 
+  function normalizeText(text) {
+    var lowered = String(text == null ? "" : text).toLowerCase();
+    if (lowered.normalize) lowered = lowered.normalize("NFKD");
+    var stripped = lowered.replace(/[\u0300-\u036f]/g, "");
+    var cleaned = stripped.replace(/[^\w\s%]/g, " ");
+    return cleaned.replace(/\s+/g, " ").trim();
+  }
+
+  function hasCue(normalizedText, cue) {
+    var normalizedCue = normalizeText(cue);
+    if (!normalizedCue) return false;
+    return (" " + normalizedText + " ").indexOf(" " + normalizedCue + " ") !== -1;
+  }
+
   function analyzeSentiment(callId, history, language) {
     history = Array.isArray(history) ? history : [];
     if (!history.length) {
@@ -86,11 +100,11 @@
     var discountCue = isSpanish ? "10% de descuento" : "10% discount";
 
     history.forEach(function (turn) {
-      var userText = String(turn.user_text || "").toLowerCase();
+      var userText = normalizeText(turn.user_text);
       var score = 0;
-      var isNeg = negativeIndicators.some(function (cue) { return userText.indexOf(cue) !== -1; }) || userText.trim() === "no";
-      var isBusy = busyIndicators.some(function (cue) { return userText.indexOf(cue) !== -1; });
-      var isPos = positiveIndicators.some(function (cue) { return userText.indexOf(cue) !== -1; }) && !isNeg;
+      var isNeg = negativeIndicators.some(function (cue) { return hasCue(userText, cue); }) || userText === "no";
+      var isBusy = busyIndicators.some(function (cue) { return hasCue(userText, cue); });
+      var isPos = positiveIndicators.some(function (cue) { return hasCue(userText, cue); }) && !isNeg;
       if (isNeg) {
         score -= 0.8;
         objections.push("Uninterested in home insurance");
@@ -113,7 +127,7 @@
     var compliancePassed = true;
     var complianceNotes = [];
     var discountTurns = history.filter(function (t) {
-      return String(t.response || "").indexOf(discountCue) !== -1;
+      return hasCue(normalizeText(t.response), discountCue);
     });
     if (discountTurns.length > 1) {
       compliancePassed = false;
@@ -143,12 +157,14 @@
   }
 
   function leadStatusFor(outcome) {
-    if (outcome === "ACCEPTED" || outcome === "TRANSFERRED" || outcome === "ACCEPTED_TRANSFERRED" || outcome === "DISCOUNT_ACCEPTED") {
+    if (["ACCEPTED", "TRANSFERRED", "ACCEPTED_TRANSFERRED", "DISCOUNT_ACCEPTED"].indexOf(outcome) !== -1) {
       return "HOT_LEAD_TRANSFERRED";
     }
-    if (outcome === "EXPIRY" || outcome === "CALLBACK_SCHEDULED") return "CALLBACK_SCHEDULED";
-    if (outcome === "BUSY") return "RETRY_LATER";
-    if (outcome === "REJECTED" || outcome === "REJECTED_FINAL") return "NOT_INTERESTED";
+    if (["EXPIRY", "CALLBACK_SCHEDULED"].indexOf(outcome) !== -1) return "CALLBACK_SCHEDULED";
+    if (["BUSY", "BUSY_NO_SCHEDULE", "RETRY_LATER"].indexOf(outcome) !== -1) return "RETRY_LATER";
+    if (["REJECTED", "REJECTED_FINAL", "OUT_OF_SCOPE", "NOT_INTERESTED"].indexOf(outcome) !== -1) return "NOT_INTERESTED";
+    if (["VOICEMAIL_DETECTED", "VOICEMAIL"].indexOf(outcome) !== -1) return "VOICEMAIL";
+    if (["FAILED_OR_NO_ANSWER", "NO_ANSWER", "FAILED"].indexOf(outcome) !== -1) return "NO_ANSWER";
     return "UNKNOWN";
   }
 
@@ -345,6 +361,7 @@
     RATES: RATES,
     computeCost: computeCost,
     analyzeSentiment: analyzeSentiment,
+    normalizeText: normalizeText,
     buildWebhookPayload: buildWebhookPayload,
     summarizeCampaign: summarizeCampaign,
     syntheticCalls: syntheticCalls,
