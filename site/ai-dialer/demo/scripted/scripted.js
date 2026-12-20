@@ -789,17 +789,6 @@
     clearSpeakingBubbles();
   }
 
-  function chooseVoice(langPrefix) {
-    if (!("speechSynthesis" in window)) return null;
-    if (!voicesCache.length) {
-      try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
-    }
-    for (var i = 0; i < voicesCache.length; i++) {
-      if ((voicesCache[i].lang || "").toLowerCase().indexOf(langPrefix) === 0) return voicesCache[i];
-    }
-    return null;
-  }
-
   function speakCurrentStep(onDone) {
     cancelSpeech();
     var myToken = audioToken;
@@ -809,12 +798,34 @@
       if (onDone) onDone(false);
       return;
     }
+    var V = window.DialerVoice;
+    var lang = (step.state && step.state.language === "en") ? "en" : "es";
+    var langCode = V ? V.speechLang(lang) : (lang === "en" ? "en-US" : "es-ES");
+    var voiceSet = V ? V.pickVoices(lang) : { sara: null, caller: null, same: true };
     if (!voicesCache.length) {
       try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
     }
-    var langCode = (step.state && step.state.language === "en") ? "en-US" : "es-ES";
-    var langPrefix = langCode.slice(0, 2);
     var bubbles = document.querySelectorAll("#transcript .bubble");
+    var baseRate = Math.min(1.6, Math.max(0.8, 0.95 * Math.sqrt(speed)));
+    var queue = [];
+    events.forEach(function (ev) {
+      var basePitch = voiceSet.same
+        ? (ev.role === "assistant" ? 1.12 : 0.72)
+        : (ev.role === "assistant" ? 1.0 : 0.9);
+      var segments = V
+        ? V.segmentsFor(ev.role, ev.text, lang, { baseRate: baseRate, basePitch: basePitch })
+        : [{ text: ev.text, pitch: basePitch, rate: baseRate, volume: 1 }];
+      segments.forEach(function (seg) {
+        queue.push({
+          text: seg.text,
+          pitch: Math.min(2, Math.max(0.1, seg.pitch)),
+          rate: Math.min(2.2, Math.max(0.5, seg.rate)),
+          volume: seg.volume,
+          role: ev.role,
+          index: ev.index,
+        });
+      });
+    });
     var idx = 0;
 
     function finish() {
@@ -824,18 +835,19 @@
 
     function next() {
       if (myToken !== audioToken) return;
-      if (idx >= events.length) {
+      if (idx >= queue.length) {
         finish();
         return;
       }
-      var ev = events[idx++];
-      var utterance = new SpeechSynthesisUtterance(ev.text);
+      var item = queue[idx++];
+      var utterance = new SpeechSynthesisUtterance(item.text);
       utterance.lang = langCode;
-      var voice = chooseVoice(langPrefix);
+      var voice = item.role === "assistant" ? voiceSet.sara : voiceSet.caller;
       if (voice) utterance.voice = voice;
-      utterance.rate = Math.min(1.7, Math.max(0.8, 0.95 * Math.sqrt(speed)));
-      utterance.pitch = ev.role === "assistant" ? 1.05 : 0.82;
-      var el = bubbles[ev.index] || null;
+      utterance.rate = item.rate;
+      utterance.pitch = item.pitch;
+      utterance.volume = item.volume;
+      var el = bubbles[item.index] || null;
       if (el) el.classList.add("speaking");
       var finished = false;
       var safety = null;
@@ -849,7 +861,7 @@
       }
       utterance.onend = doneOne;
       utterance.onerror = doneOne;
-      safety = setTimeout(doneOne, Math.max(3500, Math.min(25000, ev.text.length * 105 + 2500)));
+      safety = setTimeout(doneOne, Math.max(3500, Math.min(25000, item.text.length * 110 + 2500)));
       try {
         window.speechSynthesis.speak(utterance);
       } catch (e) {

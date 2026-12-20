@@ -11,7 +11,7 @@
     "llmTransport", "llmBaseUrl", "llmModel", "llmApiKey",
     "rtEndpoint", "rtModel", "rtApiKey", "rtVoice",
     "sttMode", "sttTransport", "sttEndpoint", "sttModel", "sttApiKey",
-    "ttsMode", "ttsTransport", "ttsEndpoint", "ttsModel", "ttsVoice", "ttsFormat", "ttsSampleRate", "ttsApiKey",
+    "ttsMode", "ttsTransport", "ttsEndpoint", "ttsModel", "ttsVoice", "ttsFormat", "ttsSampleRate", "ttsApiKey", "ttsBrowserVoice",
     "rememberKeys",
     "twSid", "twToken", "twFrom", "twTo",
   ];
@@ -90,6 +90,9 @@
     if (ttsDetail) ttsDetail.classList.toggle("hidden", settings.ttsMode === "browser" || settings.ttsMode === "text");
     var testVoice = $("testVoiceBtn");
     if (testVoice) testVoice.classList.toggle("hidden", brain === "realtime" || settings.ttsMode === "text");
+    var browserVoiceWrap = $("browserVoiceWrap");
+    if (browserVoiceWrap) browserVoiceWrap.classList.toggle("hidden", brain === "realtime" || settings.ttsMode !== "browser");
+    if (brain !== "realtime" && settings.ttsMode === "browser") populateBrowserVoices();
 
     var realtime = brain === "realtime";
     $("chatForm").classList.toggle("hidden", realtime);
@@ -208,6 +211,10 @@
   function hideSummary() { $("summary").classList.add("hidden"); }
 
   function stopAudio() {
+    browserSpeechToken++;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    }
     if (call.audio) {
       try { call.audio.pause(); } catch (e) { /* ignore */ }
       call.audio = null;
@@ -281,31 +288,76 @@
     audio.play().catch(function () { /* autoplay policy or decode error; no-op */ });
   }
 
+  var browserSpeechToken = 0;
+
+  function populateBrowserVoices() {
+    var sel = $("ttsBrowserVoice");
+    if (!sel) return;
+    var V = window.DialerVoice;
+    var voices = V ? V.listVoices(settings.language) : [];
+    var saved = settings.ttsBrowserVoice || sel.value || "";
+    var sig = settings.language + "|" + voices.map(function (v) { return v.name; }).join("|");
+    if (sel.getAttribute("data-sig") !== sig) {
+      sel.setAttribute("data-sig", sig);
+      sel.innerHTML = '<option value="">Auto (prefer natural voices)</option>';
+      voices.forEach(function (v) {
+        var opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = v.label;
+        sel.appendChild(opt);
+      });
+    }
+    var found = false;
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === saved) found = true;
+    sel.value = found ? saved : "";
+    settings.ttsBrowserVoice = sel.value;
+  }
+
   function speakBrowser(text) {
     return new Promise(function (resolve) {
       if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) { resolve(); return; }
-      try {
-        window.speechSynthesis.cancel();
-        var utterance = new SpeechSynthesisUtterance(text);
-        var lang = settings.language === "es" ? "es-ES" : "en-US";
-        utterance.lang = lang;
-        utterance.rate = 1.0;
-        try {
-          var voices = window.speechSynthesis.getVoices() || [];
-          var prefix = lang.slice(0, 2);
-          for (var i = 0; i < voices.length; i++) {
-            if ((voices[i].lang || "").toLowerCase().indexOf(prefix) === 0) { utterance.voice = voices[i]; break; }
-          }
-        } catch (e) { /* use browser default voice */ }
-        var finished = false;
-        function done() { if (!finished) { finished = true; resolve(); } }
-        utterance.onend = done;
-        utterance.onerror = done;
-        setTimeout(done, Math.max(4000, Math.min(20000, text.length * 110)));
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {
-        resolve();
+      var V = window.DialerVoice;
+      var lang = settings.language;
+      var voiceSet = V ? V.pickVoices(lang, settings.ttsBrowserVoice) : { sara: null, same: true };
+      var basePitch = voiceSet.same ? 1.12 : 1.0;
+      var segments = V
+        ? V.segmentsFor("assistant", text, lang, { baseRate: 1.0, basePitch: basePitch })
+        : [{ text: text, pitch: 1.0, rate: 1.0, volume: 1 }];
+      var myToken = ++browserSpeechToken;
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      var idx = 0;
+      function finish() {
+        if (myToken === browserSpeechToken) resolve();
       }
+      function nextSegment() {
+        if (myToken !== browserSpeechToken) return;
+        if (idx >= segments.length) { finish(); return; }
+        var seg = segments[idx++];
+        var utterance = new SpeechSynthesisUtterance(seg.text);
+        utterance.lang = V ? V.speechLang(lang) : (lang === "es" ? "es-ES" : "en-US");
+        if (voiceSet.sara) utterance.voice = voiceSet.sara;
+        utterance.rate = Math.min(2, Math.max(0.5, seg.rate));
+        utterance.pitch = Math.min(2, Math.max(0.1, seg.pitch));
+        utterance.volume = seg.volume == null ? 1 : seg.volume;
+        var finished = false;
+        var safety = null;
+        function doneOne() {
+          if (finished) return;
+          finished = true;
+          if (safety) clearTimeout(safety);
+          if (myToken !== browserSpeechToken) return;
+          nextSegment();
+        }
+        utterance.onend = doneOne;
+        utterance.onerror = doneOne;
+        safety = setTimeout(doneOne, Math.max(3500, Math.min(25000, seg.text.length * 110 + 2500)));
+        try {
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          doneOne();
+        }
+      }
+      nextSegment();
     });
   }
 
@@ -1014,6 +1066,14 @@
   function init() {
     loadSettings();
     bindEvents();
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.onvoiceschanged = function () {
+          populateBrowserVoices();
+        };
+      } catch (e) { /* ignore */ }
+    }
+    populateBrowserVoices();
     syncVisibility();
     updateInspector();
   }

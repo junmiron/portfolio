@@ -7,6 +7,7 @@
   <meta name="description" content="Interactive demo of the SARA AI Dialer: deterministic FSM-gated outbound voice agent with configurable OpenAI-compatible, Whisper, Kokoro, OpenAI Realtime and Twilio providers.">
   <link rel="stylesheet" href="styles.css">
   <script src="dialer-core.js"></script>
+  <script src="voice-utils.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -183,6 +184,11 @@
             </label>
             <p class="hint">Kokoro payload matches the repo client (<code>model: "kokoro"</code>, <code>response_format: "pcm"</code>). OpenAI-compatible speech uses <code>{model, input, voice, response_format}</code>. If a TTS call fails the browser voice reads the reply instead.</p>
           </div>
+          <label id="browserVoiceWrap">Browser voice (for browser speech synthesis)
+            <select id="ttsBrowserVoice">
+              <option value="">Auto (prefer natural voices)</option>
+            </select>
+          </label>
           <button type="button" class="btn btn-ghost btn-sm" id="testVoiceBtn">Test SARA's voice</button>
         </div>
 
