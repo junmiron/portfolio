@@ -800,7 +800,7 @@
     }
     var V = window.DialerVoice;
     var lang = (step.state && step.state.language === "en") ? "en" : "es";
-    var langCode = V ? V.speechLang(lang) : (lang === "en" ? "en-US" : "es-ES");
+    var langCode = V ? V.speechLang(lang) : (lang === "en" ? "en-US" : "es-AR");
     var voiceSet = V ? V.pickVoices(lang) : { sara: null, caller: null, same: true };
     if (!voicesCache.length) {
       try { voicesCache = window.speechSynthesis.getVoices() || []; } catch (e) { voicesCache = []; }
@@ -841,8 +841,9 @@
       }
       var item = queue[idx++];
       var utterance = new SpeechSynthesisUtterance(item.text);
-      utterance.lang = langCode;
       var voice = item.role === "assistant" ? voiceSet.sara : voiceSet.caller;
+      var roleLang = voice && voice.lang ? voice.lang : (item.role === "assistant" ? voiceSet.lang : voiceSet.callerLang) || langCode;
+      utterance.lang = roleLang;
       if (voice) utterance.voice = voice;
       utterance.rate = item.rate;
       utterance.pitch = item.pitch;

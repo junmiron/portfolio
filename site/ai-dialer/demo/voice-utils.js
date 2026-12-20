@@ -32,7 +32,7 @@
   ];
 
   function speechLang(lang) {
-    return /^es/i.test(String(lang || "es")) ? "es-ES" : "en-US";
+    return /^es/i.test(String(lang || "es")) ? "es-AR" : "en-US";
   }
 
   function getVoices() {
@@ -70,7 +70,18 @@
     if (!voice || !matchesLanguage(voice, lang)) return -1000;
     var name = String(voice.name || "").toLowerCase();
     var target = speechLang(lang).toLowerCase();
-    var score = normLang(voice) === target ? 60 : 30;
+    var vl = normLang(voice);
+    var score;
+    if (/^es/i.test(String(lang || "es"))) {
+      // Spanish Argentina first (matches the previously preferred demo voice),
+      // then other Latin American Spanish locales, then Spain Spanish.
+      if (vl === "es-ar") score = 260;
+      else if (["es-419", "es-mx", "es-us", "es-uy", "es-cl", "es-co", "es-pe", "es-ve", "es-cr", "es-pa", "es-do", "es-ec", "es-gt", "es-hn", "es-ni", "es-pr", "es-py", "es-sv", "es-bo"].indexOf(vl) !== -1) score = 140;
+      else if (vl === "es-es") score = 55;
+      else score = 35;
+    } else {
+      score = vl === target ? 60 : 30;
+    }
     if (voice.localService === false) score += 8;
     if (name.indexOf("natural") !== -1) score += 80;
     if (name.indexOf("neural") !== -1) score += 55;
@@ -119,7 +130,14 @@
       return scoreVoice(b, lang, "male") - scoreVoice(a, lang, "male");
     });
     var caller = callerCandidates[0] || sara;
-    return { sara: sara, caller: caller, same: caller === sara, lang: target, candidates: list };
+    return {
+      sara: sara,
+      caller: caller,
+      same: caller === sara,
+      lang: sara && sara.lang ? sara.lang : target,
+      callerLang: caller && caller.lang ? caller.lang : (sara && sara.lang ? sara.lang : target),
+      candidates: list,
+    };
   }
 
   function listVoices(lang) {

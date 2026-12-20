@@ -334,8 +334,11 @@
         if (idx >= segments.length) { finish(); return; }
         var seg = segments[idx++];
         var utterance = new SpeechSynthesisUtterance(seg.text);
-        utterance.lang = V ? V.speechLang(lang) : (lang === "es" ? "es-ES" : "en-US");
-        if (voiceSet.sara) utterance.voice = voiceSet.sara;
+        var saraVoice = voiceSet.sara;
+        utterance.lang = (saraVoice && saraVoice.lang)
+          ? saraVoice.lang
+          : (voiceSet.lang || (V ? V.speechLang(lang) : (lang === "es" ? "es-AR" : "en-US")));
+        if (saraVoice) utterance.voice = saraVoice;
         utterance.rate = Math.min(2, Math.max(0.5, seg.rate));
         utterance.pitch = Math.min(2, Math.max(0.1, seg.pitch));
         utterance.volume = seg.volume == null ? 1 : seg.volume;
